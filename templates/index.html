@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abfallkalender – Porta Westfalica</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f0f4f0;color:#333;line-height:1.6}
+.container{max-width:650px;margin:2rem auto;padding:0 1rem}
+h1{font-size:1.4rem;color:#2c5f2d;margin-bottom:.3rem}
+.sub{color:#666;font-size:.85rem;margin-bottom:1.5rem}
+.card{background:#fff;border-radius:12px;padding:1.5rem;margin-bottom:1rem;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+label{display:block;font-weight:600;margin-bottom:.3rem;font-size:.9rem}
+select,input{width:100%;padding:.6rem;border:2px solid #e0e0e0;border-radius:8px;font-size:1rem;margin-bottom:1rem}
+select:focus,input:focus{border-color:#4caf50;outline:none}
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.7rem 1.4rem;border:none;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;text-decoration:none;transition:all .2s}
+.btn-ics{background:#4caf50;color:#fff}
+.btn-ics:hover{background:#388e3c}
+table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:1rem}
+th,td{padding:.45rem;text-align:left;border-bottom:1px solid #eee}
+th{background:#f8f9fa}
+.badge{display:inline-block;padding:.15rem .5rem;border-radius:4px;font-size:.75rem;font-weight:600}
+.b-rest{background:#ffebee;color:#c62828}.b-papier{background:#e3f2fd;color:#1565c0}
+.b-bio{background:#e8f5e9;color:#2e7d32}.b-gelb{background:#fff9c4;color:#f9a825}
+.b-glas{background:#f3e5f5;color:#7b1fa2}
+.loading{color:#666;font-size:.9rem}
+footer{text-align:center;margin-top:2rem;font-size:.75rem;color:#999}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>♻️ Abfallkalender</h1>
+<p class="sub">Porta Westfalica 2027 · ICS-Export für deine Straße</p>
+
+<div class="card">
+<label for="strasse">Straße wählen</label>
+<select id="strasse">
+<option value="">-- Bitte wählen --</option>
+<!-- Straßen werden per JS geladen (aus dem Xima-HTML) -->
+</select>
+
+<div id="results" style="display:none">
+<div class="loading" id="loading">Lade Termine…</div>
+<div id="liste"></div>
+<a class="btn btn-ics" id="btn-ics" href="#" style="display:none">📅 ICS herunterladen</a>
+</div>
+</div>
+
+<footer>Daten: Stadt Porta Westfalica · formcycle.owl-it.de</footer>
+</div>
+
+<script>
+// Straßen aus dem Xima-HTML laden (col0=Name, col1=ID)
+const STRASSEN_URL = "https://formcycle.owl-it.de/frontend-server/form/provide/2898/";
+
+async function loadStrassen() {
+    const res = await fetch(STRASSEN_URL);
+    const html = await res.text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const select = doc.querySelector('#xi-sel-2');
+    const sel = document.getElementById('strasse');
+    if (select) {
+        select.querySelectorAll('option').forEach(opt => {
+            const col0 = opt.getAttribute('col0');
+            const col1 = opt.getAttribute('col1');
+            if (col0 && col1 && /^\d+$/.test(col1)) {
+                const o = document.createElement('option');
+                o.value = col1;
+                o.textContent = col0;
+                sel.appendChild(o);
+            }
+        });
+    }
+}
+loadStrassen();
+
+const sel = document.getElementById('strasse');
+const results = document.getElementById('results');
+const loading = document.getElementById('loading');
+const liste = document.getElementById('liste');
+const btn = document.getElementById('btn-ics');
+
+function badgeClass(n) {
+    n = n.toLowerCase();
+    if (n.includes('rest')) return 'b-rest';
+    if (n.includes('papier')) return 'b-papier';
+    if (n.includes('bio') || n.includes('grün')) return 'b-bio';
+    if (n.includes('gelb') || n.includes('sack') || n.includes('verpack')) return 'b-gelb';
+    if (n.includes('glas')) return 'b-glas';
+    return '';
+}
+
+sel.addEventListener('change', async () => {
+    const id = sel.value;
+    results.style.display = 'block';
+    loading.style.display = 'block';
+    btn.style.display = 'none';
+    liste.innerHTML = '';
+    if (!id) { results.style.display = 'none'; return; }
+
+    try {
+        const res = await fetch(`/api/termine?locationId=${id}`);
+        const termine = await res.json();
+        loading.style.display = 'none';
+
+        if (!termine.length) { liste.innerHTML = '<p>Keine Termine.</p>'; return; }
+
+        let h = '<table><tr><th>Datum</th><th>Abfallart</th></tr>';
+        termine.forEach(t => {
+            const d = new Date(t.datum).toLocaleDateString('de-DE');
+            h += `<tr><td>${d}</td><td><span class="badge ${badgeClass(t.fraktion)}">${t.fraktion}</span></td></tr>`;
+        });
+        h += '</table>';
+        liste.innerHTML = h;
+
+        const name = sel.options[sel.selectedIndex].textContent;
+        btn.href = `/export/ics?locationId=${id}&strasse=${encodeURIComponent(name)}`;
+        btn.style.display = 'inline-flex';
+    } catch (e) {
+        loading.style.display = 'none';
+        liste.innerHTML = `<p style="color:red">Fehler: ${e.message}</p>`;
+    }
+});
+</script>
+</body>
+</html>   
