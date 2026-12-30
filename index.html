@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abfallkalender – Porta Westfalica</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f0f4f0;color:#333;line-height:1.6}
+.container{max-width:650px;margin:2rem auto;padding:0 1rem}
+h1{font-size:1.4rem;color:#2c5f2d;margin-bottom:.3rem}
+.sub{color:#666;font-size:.85rem;margin-bottom:1.5rem}
+.card{background:#fff;border-radius:12px;padding:1.5rem;margin-bottom:1rem;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+label{display:block;font-weight:600;margin-bottom:.3rem;font-size:.9rem}
+select{width:100%;padding:.6rem;border:2px solid #e0e0e0;border-radius:8px;font-size:1rem;margin-bottom:1rem}
+select:focus{border-color:#4caf50;outline:none}
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.7rem 1.4rem;border:none;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;text-decoration:none;transition:all .2s}
+.btn-ics{background:#4caf50;color:#fff}
+.btn-ics:hover{background:#388e3c}
+table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:1rem}
+th,td{padding:.45rem;text-align:left;border-bottom:1px solid #eee}
+th{background:#f8f9fa}
+.badge{display:inline-block;padding:.15rem .5rem;border-radius:4px;font-size:.75rem;font-weight:600}
+.b-rest{background:#ffebee;color:#c62828}.b-papier{background:#e3f2fd;color:#1565c0}
+.b-bio{background:#e8f5e9;color:#2e7d32}.b-gelb{background:#fff9c4;color:#f9a825}
+.b-glas{background:#f3e5f5;color:#7b1fa2}
+.loading{color:#666;font-size:.9rem}
+footer{text-align:center;margin-top:2rem;font-size:.75rem;color:#999}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>♻️ Abfallkalender</h1>
+<p class="sub">Porta Westfalica 2027 · ICS-Export für deine Straße</p>
+
+<div class="card">
+<label for="strasse">Straße wählen</label>
+<select id="strasse">
+<option value="">-- Lade Straßen… --</option>
+</select>
+<div id="results" style="display:none">
+<div class="loading" id="loading">Lade Termine…</div>
+<div id="liste"></div>
+<button class="btn btn-ics" id="btn-ics" style="display:none" onclick="downloadICS()">📅 ICS herunterladen</button>
+</div>
+</div>
+<footer>Daten: Stadt Porta Westfalica · formcycle.owl-it.de</footer>
+</div>
+
+<script>
+const API_URL = "https://formcycle.owl-it.de/frontend-server/datenquellejson?mandantName=Stadt-Porta-Westfalica&name=Appointment2027_PDFERstellung_kompakt";
+const STRASSEN_URL = "https://formcycle.owl-it.de/frontend-server/form/provide/2898/";
+
+const SECTION_NAMES = {
+    "90": "Restmüll",
+    "91": "Sperrmüll / Schadstoffmobil",
+    "92": "Papier",
+    "98": "Gelbe Tonne",
+    "96": "Bio",
+    "97": "Saison-Bio",
+    "99": "Windelsack",
+};
+
+let allTermine = null;
+let currentStreet = null;
+
+// Straßen laden
+async function loadStrassen() {
+    const res = await fetch(STRASSEN_URL);
+    const html = await res.text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const select = doc.querySelector('#xi-sel-2');
+    const sel = document.getElementById('strasse');
+    if (select) {
+        select.querySelectorAll('option').forEach(opt => {
+            const col0 = opt.getAttribute('col0');
+            const col1 = opt.getAttribute('col1');
+            if (col0 && col1 && /^\d+$/.test(col1)) {
+                const o = document.createElement('option');
+                o.value = col1;
+                o.textContent = col0;
+                sel.appendChild(o);
+            }
+        });
+    }
+}
+
+// Termine laden (1×, dann cached)
+async function loadTermine() {
+    if (allTermine) return allTermine;
+    const res = await fetch(API_URL);
+    allTermine = await res.json();
+    return allTermine;
+}
+
+function tsToDate(ts) {
+    const d = new Date(ts);
+    // UTC → CET (UTC+1)
+    d.setHours(d.getUTCHours() + 1, d.getUTCMinutes(), d.getUTCSeconds());
+    return d;
+}
+
+function badgeClass(n) {
+    n = n.toLowerCase();
+    if (n.includes('rest')) return 'b-rest';
+    if (n.includes('papier')) return 'b-papier';
+    if (n.includes('bio')) return 'b-bio';
+    if (n.includes('gelb')) return 'b-gelb';
+    if (n.includes('sperr') || n.includes('schadstoff')) return 'b-glas';
+    return '';
+}
+
+async function showTermine() {
+    const id = document.getElementById('strasse').value;
+    const results = document.getElementById('results');
+    const loading = document.getElementById('loading');
+    const liste = document.getElementById('liste');
+    const btn = document.getElementById('btn-ics');
+    if (!id) { results.style.display = 'none'; return; }
+
+    results.style.display = 'block';
+    loading.style.display = 'block';
+    btn.style.display = 'none';
+    liste.innerHTML = '';
+
+    const data = await loadTermine();
+    loading.style.display = 'none';
+
+    const termine = data.data.filter(r => r[0] === id)
+        .map(r => ({
+            date: tsToDate(r[2]),
+            fraktion: SECTION_NAMES[r[1]] || `Abfallart ${r[1]}`
+        }))
+        .sort((a, b) => a.date - b.date);
+
+    currentStreet = document.getElementById('strasse').options[document.getElementById('strasse').selectedIndex].textContent;
+
+    if (!termine.length) { liste.innerHTML = '<p>Keine Termine.</p>'; return; }
+
+    let h = '<table><tr><th>Datum</th><th>Abfallart</th></tr>';
+    termine.forEach(t => {
+        const d = t.date.toLocaleDateString('de-DE');
+        h += `<tr><td>${d}</td><td><span class="badge ${badgeClass(t.fraktion)}">${t.fraktion}</span></td></tr>`;
+    });
+    h += '</table>';
+    liste.innerHTML = h;
+    btn.style.display = 'inline-flex';
+}
+
+// ICS im Browser generieren
+function downloadICS() {
+    const data = allTermine.data.filter(r => r[0] === document.getElementById('strasse').value);
+    const now = new Date();
+    const dtstamp = now.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+
+    let ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Porta Westfalica//Abfallkalender 2027//DE\r\nX-WR-CALNAME:Abfallkalender " + currentStreet + " 2027\r\n";
+
+    data.forEach(r => {
+        const d = tsToDate(r[2]);
+        const fraktion = SECTION_NAMES[r[1]] || `Abfallart ${r[1]}`;
+        const ymd = d.toISOString().split('T')[0];
+        const dtstart = ymd.replace(/-/g,'');
+        ics += "BEGIN:VEVENT\r\n"
+             + `UID:abfall-${ymd}-${currentStreet}-${fraktion}@pw\r\n`
+             + `DTSTAMP:${dtstamp}\r\n`
+             + `DTSTART;VALUE=DATE:${dtstart}\r\n`
+             + `SUMMARY:Abfuhr: ${fraktion}\r\n`
+             + `DESCRIPTION:Straße: ${currentStreet}\nAbfallart: ${fraktion}\r\n`
+             + "TRANSP:TRANSPARENT\r\n"
+             + "END:VEVENT\r\n";
+    });
+
+    ics += "END:VCALENDAR";
+
+    const blob = new Blob([ics], {type: 'text/calendar'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `abfall_${currentStreet.replace(/[^a-zA-Z0-9]/g,'_')}_2027.ics`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+document.getElementById('strasse').addEventListener('change', showTermine);
+loadStrassen();
+</script>
+</body>
+</html>   
