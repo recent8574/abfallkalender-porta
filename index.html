@@ -23,7 +23,8 @@ th{background:#f8f9fa}
 .badge{display:inline-block;padding:.15rem .5rem;border-radius:4px;font-size:.75rem;font-weight:600}
 .b-rest{background:#ffebee;color:#c62828}.b-papier{background:#e3f2fd;color:#1565c0}
 .b-bio{background:#e8f5e9;color:#2e7d32}.b-gelb{background:#fff9c4;color:#f9a825}
-.b-glas{background:#f3e5f5;color:#7b1fa2}
+.b-schad{background:#f3e5f5;color:#7b1fa2}.b-windel{background:#e0f7fa;color:#00838f}
+.hinweis{color:#777;font-size:.85rem;margin-top:.8rem}
 .loading{color:#666;font-size:.9rem}
 footer{text-align:center;margin-top:2rem;font-size:.75rem;color:#999}
 </style>
@@ -48,141 +49,211 @@ footer{text-align:center;margin-top:2rem;font-size:.75rem;color:#999}
 </div>
 
 <script>
-const API_URL = "abfall_2027.json";
-const STRASSEN_URL = "https://formcycle.owl-it.de/frontend-server/form/provide/2898/";
+// Leer lassen, solange ohne Worker gearbeitet wird; dann kommt die Antwort
+// aus dem lokalen Dump. Gesetzt wird hier später die workers.dev-Adresse.
+const WORKER = "";
+const DATA_URL = WORKER ? WORKER + "/termine" : "data/abfall_2027.json";
+const STRASSEN_URL = "data/streets.json";
 
-const SECTION_NAMES = {
-    "90": "Restmüll",
-    "91": "Sperrmüll / Schadstoffmobil",
-    "92": "Papier",
-    "98": "Gelbe Tonne",
-    "96": "Bio",
-    "97": "Saison-Bio",
-    "99": "Windelsack",
+// IDs und Labels laut Formular 2898 (Checkbox-Gruppe selAbfall).
+const FRAKTIONEN = {
+    90: { name: "Gelbe Tonne", klasse: "b-gelb" },
+    91: { name: "Restmüll", klasse: "b-rest" },
+    92: { name: "Papier", klasse: "b-papier" },
+    93: { name: "Gelbe Tonne 1100 L", klasse: "b-gelb" },
+    95: { name: "Papiertonne 1100 L", klasse: "b-papier" },
+    96: { name: "Bio", klasse: "b-bio" },
+    97: { name: "Saison-Bio", klasse: "b-bio" },
+    98: { name: "Schadstoffmobil", klasse: "b-schad" },
+    99: { name: "Windel", klasse: "b-windel" }
 };
 
-let allTermine = null;
-let currentStreet = null;
+const BERLIN_TEILE = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Berlin",
+    year: "numeric", month: "2-digit", day: "2-digit"
+});
 
-// Straßen laden
-async function loadStrassen() {
-    const res = await fetch(STRASSEN_URL);
-    const html = await res.text();
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-    const select = doc.querySelector('#xi-sel-2');
-    const sel = document.getElementById('strasse');
-    if (select) {
-        select.querySelectorAll('option').forEach(opt => {
-            const col0 = opt.getAttribute('col0');
-            const col1 = opt.getAttribute('col1');
-            if (col0 && col1 && /^\d+$/.test(col1)) {
-                const o = document.createElement('option');
-                o.value = col1;
-                o.textContent = col0;
-                sel.appendChild(o);
-            }
+let alleTermine = null;
+
+// Millisekunden -> Datum in Europe/Berlin als JJJJMMTT.
+// Der Server legt lokale Mitternacht als UTC-Millisekunde ab; die Umrechnung
+// muss deshalb über die Zone laufen, nicht über getUTC* oder toISOString.
+function berlinYmd(ts) {
+    const teile = BERLIN_TEILE.formatToParts(new Date(Number(ts)));
+    const hol = typ => teile.find(t => t.type === typ).value;
+    return hol("year") + hol("month") + hol("day");
+}
+
+function anzeigeDatum(ts) {
+    return new Date(Number(ts)).toLocaleDateString("de-DE", {
+        timeZone: "Europe/Berlin", weekday: "short",
+        day: "2-digit", month: "2-digit", year: "numeric"
+    });
+}
+
+function folgetag(ymd) {
+    const d = new Date(Date.UTC(
+        Number(ymd.slice(0, 4)), Number(ymd.slice(4, 6)) - 1, Number(ymd.slice(6, 8))
+    ));
+    d.setUTCDate(d.getUTCDate() + 1);
+    return d.toISOString().slice(0, 10).replace(/-/g, "");
+}
+
+function fraktion(id) {
+    return FRAKTIONEN[String(id)] || { name: "Abfallart " + id, klasse: "" };
+}
+
+// RFC-5545-Faltung: 60 Zeichen, Folgezeilen mit einem Leerzeichen.
+function falte(zeile) {
+    let rest = zeile, aus = "";
+    while (rest.length > 60) {
+        aus += rest.slice(0, 60) + "\r\n ";
+        rest = rest.slice(60);
+    }
+    return aus + rest + "\r\n";
+}
+
+function esc(text) {
+    return String(text)
+        .replace(/\\/g, "\\\\")
+        .replace(/;/g, "\\;")
+        .replace(/,/g, "\\,")
+        .replace(/\n/g, "\\n");
+}
+
+async function ladeStrassen() {
+    const wahl = document.getElementById("strasse");
+    try {
+        const roh = await (await fetch(STRASSEN_URL)).json();
+        const liste = Array.isArray(roh) ? roh : (roh.streets || []);
+        wahl.innerHTML = '<option value="">-- Straße wählen --</option>';
+        liste.forEach((eintrag, index) => {
+            const id = typeof eintrag === "object" ? eintrag.id : index + 1;
+            const name = typeof eintrag === "object" ? eintrag.name : eintrag;
+            const opt = document.createElement("option");
+            opt.value = String(id);
+            opt.textContent = name;
+            wahl.appendChild(opt);
         });
+    } catch (fehler) {
+        wahl.innerHTML = '<option value="">Straßenliste nicht ladbar</option>';
+        console.error(fehler);
     }
 }
 
-// Termine laden (1×, dann cached)
-async function loadTermine() {
-    if (allTermine) return allTermine;
-    const res = await fetch(API_URL);
-    allTermine = await res.json();
-    return allTermine;
+async function ladeTermine() {
+    if (alleTermine) return alleTermine;
+    const antwort = await fetch(DATA_URL);
+    if (!antwort.ok) throw new Error("HTTP " + antwort.status);
+    const roh = await antwort.json();
+    alleTermine = Array.isArray(roh) ? roh : (roh.data || []);
+    return alleTermine;
 }
 
-function tsToDate(ts) {
-    const d = new Date(ts);
-    // UTC → CET (UTC+1)
-    d.setHours(d.getUTCHours() + 1, d.getUTCMinutes(), d.getUTCSeconds());
-    return d;
+async function zeigeTermine() {
+    const id = document.getElementById("strasse").value;
+    const results = document.getElementById("results");
+    const loading = document.getElementById("loading");
+    const liste = document.getElementById("liste");
+    const btn = document.getElementById("btn-ics");
+
+    if (!id) { results.style.display = "none"; return; }
+
+    results.style.display = "block";
+    loading.style.display = "block";
+    btn.style.display = "none";
+    liste.innerHTML = "";
+
+    let termine;
+    try {
+        const daten = await ladeTermine();
+        // Datensätze sind [strasse, abfall, ts] mit Zahlen - deshalb String-Vergleich.
+        termine = daten
+            .filter(r => String(r[0]) === id)
+            .map(r => ({ tag: berlinYmd(r[2]), abfall: r[1], ts: r[2] }))
+            .filter((t, i, alle) =>
+                alle.findIndex(x => x.tag === t.tag && x.abfall === t.abfall) === i)
+            .sort((a, b) => a.tag.localeCompare(b.tag));
+    } catch (fehler) {
+        loading.style.display = "none";
+        liste.innerHTML = '<p class="hinweis">Termine nicht ladbar: ' +
+            esc(fehler.message) + "</p>";
+        return;
+    }
+
+    loading.style.display = "none";
+
+    if (!termine.length) {
+        liste.innerHTML = '<p class="hinweis">Für diese Straße liegen noch keine ' +
+            "Termine vor. Der mitgelieferte Datenstand deckt die Straßen 1–346 " +
+            "und ausschließlich die Gelbe Tonne ab.</p>";
+        return;
+    }
+
+    let html = "<table><tr><th>Datum</th><th>Abfallart</th></tr>";
+    for (const t of termine) {
+        const f = fraktion(t.abfall);
+        html += "<tr><td>" + anzeigeDatum(t.ts) + "</td><td>" +
+            '<span class="badge ' + f.klasse + '">' + esc(f.name) +
+            "</span></td></tr>";
+    }
+    liste.innerHTML = html + "</table>";
+    btn.style.display = "inline-flex";
 }
 
-function badgeClass(n) {
-    n = n.toLowerCase();
-    if (n.includes('rest')) return 'b-rest';
-    if (n.includes('papier')) return 'b-papier';
-    if (n.includes('bio')) return 'b-bio';
-    if (n.includes('gelb')) return 'b-gelb';
-    if (n.includes('sperr') || n.includes('schadstoff')) return 'b-glas';
-    return '';
-}
-
-async function showTermine() {
-    const id = document.getElementById('strasse').value;
-    const results = document.getElementById('results');
-    const loading = document.getElementById('loading');
-    const liste = document.getElementById('liste');
-    const btn = document.getElementById('btn-ics');
-    if (!id) { results.style.display = 'none'; return; }
-
-    results.style.display = 'block';
-    loading.style.display = 'block';
-    btn.style.display = 'none';
-    liste.innerHTML = '';
-
-    const data = await loadTermine();
-    loading.style.display = 'none';
-
-    const termine = data.data.filter(r => r[0] === id)
-        .map(r => ({
-            date: tsToDate(r[2]),
-            fraktion: SECTION_NAMES[r[1]] || `Abfallart ${r[1]}`
-        }))
-        .sort((a, b) => a.date - b.date);
-
-    currentStreet = document.getElementById('strasse').options[document.getElementById('strasse').selectedIndex].textContent;
-
-    if (!termine.length) { liste.innerHTML = '<p>Keine Termine.</p>'; return; }
-
-    let h = '<table><tr><th>Datum</th><th>Abfallart</th></tr>';
-    termine.forEach(t => {
-        const d = t.date.toLocaleDateString('de-DE');
-        h += `<tr><td>${d}</td><td><span class="badge ${badgeClass(t.fraktion)}">${t.fraktion}</span></td></tr>`;
-    });
-    h += '</table>';
-    liste.innerHTML = h;
-    btn.style.display = 'inline-flex';
-}
-
-// ICS im Browser generieren
 function downloadICS() {
-    const data = allTermine.data.filter(r => r[0] === document.getElementById('strasse').value);
-    const now = new Date();
-    const dtstamp = now.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+    const id = document.getElementById("strasse").value;
+    const wahl = document.getElementById("strasse");
+    const strasse = wahl.options[wahl.selectedIndex].textContent;
+    const daten = (alleTermine || []).filter(r => String(r[0]) === id);
 
-    let ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Porta Westfalica//Abfallkalender 2027//DE\r\nX-WR-CALNAME:Abfallkalender " + currentStreet + " 2027\r\n";
+    const jetzt = new Date().toISOString()
+        .replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 
-    data.forEach(r => {
-        const d = tsToDate(r[2]);
-        const fraktion = SECTION_NAMES[r[1]] || `Abfallart ${r[1]}`;
-        const ymd = d.toISOString().split('T')[0];
-        const dtstart = ymd.replace(/-/g,'');
+    let ics = "BEGIN:VCALENDAR\r\n"
+        + "VERSION:2.0\r\n"
+        + "PRODID:-//Porta Westfalica//Abfallkalender 2027//DE\r\n"
+        + "CALSCALE:GREGORIAN\r\n"
+        + "METHOD:PUBLISH\r\n"
+        + falte("X-WR-CALNAME:Abfuhrtermine " + esc(strasse) + " 2027");
+
+    const gesehen = new Set();
+    for (const r of daten) {
+        const ymd = berlinYmd(r[2]);
+        const schluessel = ymd + "|" + r[1];
+        if (gesehen.has(schluessel)) continue;
+        gesehen.add(schluessel);
+
+        const f = fraktion(r[1]);
         ics += "BEGIN:VEVENT\r\n"
-             + `UID:abfall-${ymd}-${currentStreet}-${fraktion}@pw\r\n`
-             + `DTSTAMP:${dtstamp}\r\n`
-             + `DTSTART;VALUE=DATE:${dtstart}\r\n`
-             + `SUMMARY:Abfuhr: ${fraktion}\r\n`
-             + `DESCRIPTION:Straße: ${currentStreet}\nAbfallart: ${fraktion}\r\n`
-             + "TRANSP:TRANSPARENT\r\n"
-             + "END:VEVENT\r\n";
-    });
+            + falte("UID:abfall-" + id + "-" + r[1] + "-" + ymd + "@porta-westfalica")
+            + falte("DTSTAMP:" + jetzt)
+            + falte("DTSTART;VALUE=DATE:" + ymd)
+            + falte("DTEND;VALUE=DATE:" + folgetag(ymd))
+            + falte("SUMMARY:" + esc("Abfuhr: " + f.name))
+            + falte("DESCRIPTION:" + esc("Straße: " + strasse + "\nAbfallart: " + f.name))
+            + "TRANSP:TRANSPARENT\r\n"
+            + "BEGIN:VALARM\r\n"
+            + "ACTION:DISPLAY\r\n"
+            + falte("DESCRIPTION:" + esc(f.name + " wird abgeholt"))
+            + "TRIGGER:-PT16H\r\n"
+            + "END:VALARM\r\n"
+            + "END:VEVENT\r\n";
+    }
 
-    ics += "END:VCALENDAR";
+    ics += "END:VCALENDAR\r\n";
 
-    const blob = new Blob([ics], {type: 'text/calendar'});
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = url;
-    a.download = `abfall_${currentStreet.replace(/[^a-zA-Z0-9]/g,'_')}_2027.ics`;
+    a.download = "abfall_" + id + "_" + strasse.replace(/[^a-zA-Z0-9]/g, "_") + "_2027.ics";
     a.click();
     URL.revokeObjectURL(url);
 }
 
-document.getElementById('strasse').addEventListener('change', showTermine);
-loadStrassen();
+document.getElementById("strasse").addEventListener("change", zeigeTermine);
+ladeStrassen();
 </script>
 </body>
-</html>   
+</html>
