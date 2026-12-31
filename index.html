@@ -370,10 +370,8 @@ Windel</label>
 <div class="kalender" id="kalender" role="region" aria-label="Monatskalender 2027"></div>
 </div>
 
-<p class="hinweis-warnung" id="hinweis-gelb" role="alert" style="display:none">
-⚠️ Für diese Straße liegen keine Gelbe-Tonne-Termine vor.
-Möglicherweise wird die Gelbe Tonne hier gemeinsam mit einer anderen
-Tonne abgeholt. Bitte beim Bauhof der Stadt erfragen.
+<p class="hinweis-warnung" id="hinweis-gelb" role="status" style="display:none">
+Für diese Straße sind im Kalender keine Gelbe-Tonne-Termine hinterlegt. Bei Fragen zur Abholung hilft der Baubetriebshof der Stadt: 0571 791-549.
 </p>
 
 <div class="einstellungen">
@@ -398,9 +396,11 @@ Tonne abgeholt. Bitte beim Bauhof der Stadt erfragen.
 <span>Link kopieren</span></button>
 </div>
 </div>
+
+<footer>Inoffizielle Anzeige. Ohne Gewähr, maßgeblich ist der offizielle Kalender der Stadt Porta Westfalica. Datenquelle: Stadt Porta Westfalica · formcycle.owl-it.de</footer>
 </div>
 
-<!-- Druckvorschau Modal -->
+<!-- Druckvorschau Modal (außerhalb des Hauptbereichs, damit Screenreader sie erreichen) -->
 <div class="vorschau-overlay" id="vorschau" role="dialog" aria-modal="true" aria-labelledby="vorschau-titel" hidden>
 <div class="vorschau-inhalt">
 <h2 id="vorschau-titel" style="font-size:1.1rem;margin-bottom:1rem">Druckvorschau</h2>
@@ -421,9 +421,6 @@ Tonne abgeholt. Bitte beim Bauhof der Stadt erfragen.
 <p id="vorschau-status" class="hinweis" role="status" aria-live="polite" style="display:none"></p>
 <div id="vorschau-content"></div>
 </div>
-</div>
-
-<footer>Datenquelle: Stadt Porta Westfalica · formcycle.owl-it.de</footer>
 </div>
 
 <div class="druck-kalender" id="druck-kalender" aria-hidden="true"></div>
@@ -463,6 +460,11 @@ function berlinYmd(ts) {
     const teile = BERLIN_FMT.formatToParts(new Date(Number(ts)));
     const hol = typ => teile.find(t => t.type === typ).value;
     return hol("year") + hol("month") + hol("day");
+}
+
+/* Kalendertage als ganze Zahl (UTC-Mitternacht), unabhängig von Uhrzeit und Zeitzone */
+function ymdZuTag(ymd) {
+    return Date.UTC(Number(ymd.slice(0,4)), Number(ymd.slice(4,6))-1, Number(ymd.slice(6,8))) / 86400000;
 }
 
 function anzeigeDatum(ts) {
@@ -638,19 +640,14 @@ window.addEventListener("beforeprint", () => {
 });
 
 function zeigeNaechste(termine) {
-    const heute = berlinYmd(Date.now());
-    const naechste = termine.find(t => t.tag >= heute);
+    const heuteYmd = berlinYmd(Date.now());
+    const naechste = termine.find(t => t.tag >= heuteYmd);
     const el = document.getElementById("naechste");
     if (!naechste) { el.style.display = "none"; return; }
     const f = fraktion(naechste.abfall);
 
-    const dHeute = new Date();
-    const dNaechste = new Date(
-        Number(naechste.tag.slice(0,4)),
-        Number(naechste.tag.slice(4,6))-1,
-        Number(naechste.tag.slice(6,8))
-    );
-    const tage = Math.round((dNaechste - dHeute) / 86400000);
+    /* Differenz in ganzen Kalendertagen (Berlin), ohne Rundung über Uhrzeiten */
+    const tage = ymdZuTag(naechste.tag) - ymdZuTag(heuteYmd);
     let tageText = "";
     if (tage === 0) tageText = "heute";
     else if (tage === 1) tageText = "morgen";
@@ -898,10 +895,20 @@ function renderDruck() {
     return layoutListe();
 }
 
+async function ladeJson(url) {
+    const antwort = await fetch(url, { cache: "no-store" });
+    if (!antwort.ok) throw new Error("HTTP " + antwort.status + " bei " + url);
+    const text = await antwort.text();
+    if (text.trimStart().startsWith("<")) {
+        throw new Error("Statt JSON kam eine HTML-Seite von " + url + ". Ist die Datei hochgeladen und die Adresse richtig?");
+    }
+    return JSON.parse(text);
+}
+
 async function ladeStrassen() {
     const wahl = document.getElementById("strasse");
     try {
-        const roh = await (await fetch(STRASSEN_URL)).json();
+        const roh = await ladeJson(STRASSEN_URL);
         const liste = Array.isArray(roh) ? roh : (roh.streets || []);
         wahl.innerHTML = '<option value="">-- Straße wählen --</option>';
         liste.forEach(eintrag => {
@@ -920,9 +927,7 @@ async function ladeStrassen() {
 
 async function ladeTermine() {
     if (alleTermine) return alleTermine;
-    const antwort = await fetch(DATA_URL);
-    if (!antwort.ok) throw new Error("HTTP " + antwort.status);
-    const roh = await antwort.json();
+    const roh = await ladeJson(DATA_URL);
     alleTermine = Array.isArray(roh) ? roh : (roh.data || []);
     return alleTermine;
 }
@@ -956,8 +961,9 @@ async function zeigeTermine() {
     try {
         const daten = await ladeTermine();
         const strassenDaten = daten.filter(r => String(r[0]) === id);
+        /* Hinweis nur, wenn die Gelbe Tonne gewählt ist, aber für diese Straße keine Termine existieren */
         const hatGelb = strassenDaten.some(r => String(r[1]) === "90" || String(r[1]) === "93");
-        if (!hatGelb) hinweisGelb.style.display = "block";
+        if (!hatGelb && document.getElementById("cb-90").checked) hinweisGelb.style.display = "block";
         termine = strassenDaten
             .filter(r => gewaehlt.includes(String(r[1])))
             .map(r => ({ tag: berlinYmd(r[2]), abfall: r[1], ts: r[2] }))
