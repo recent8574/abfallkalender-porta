@@ -1,5 +1,9 @@
 # Abfallkalender Porta Westfalica
 
+## [🗓️ Kalender direkt öffnen](https://recent8574.github.io/abfallkalender-porta/)
+
+Straße eingeben, nächste Abfuhr sehen und Termine als ICS-Kalender übernehmen – ohne Installation.
+
 Eine private, nicht-kommerzielle Web-App mit Abfuhrterminen für Porta Westfalica im Jahr 2027. Straßenbezogene Termine lassen sich filtern, als Kalender ansehen, drucken oder als ICS-Datei exportieren.
 
 > **Hinweis:** Dies ist kein offizielles Angebot der Stadt. Maßgeblich sind der offizielle Abfallkalender und kurzfristige Hinweise der Stadt Porta Westfalica. Für Richtigkeit und Vollständigkeit der hier angezeigten Termine wird keine Gewähr übernommen.
