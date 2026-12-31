@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Abfallkalender – Porta Westfalica 2027</title>
 <meta name="description" content="Abfuhrtermine, Kalender und ICS-Export für deine Straße in Porta Westfalica.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 
@@ -479,7 +480,7 @@ Für diese Straße sind im Kalender keine Gelbe-Tonne-Termine hinterlegt. Bei Fr
 </div>
 
 <footer>
-  <p>Datenquelle: Stadt Porta Westfalica · formcycle.owl-it.de</p>
+  <p>Datenbasis: Stadt Porta Westfalica · lokal im Repository gespeichert</p>
   <p style="margin-top:.3rem">Privates, nicht-kommerzielles Projekt. Keine Gewähr für Richtigkeit und Vollständigkeit der Abfuhrtermine.</p>
   <p style="margin-top:.5rem">
     Fehler oder Verbesserungsvorschläge bitte über
@@ -516,7 +517,7 @@ Für diese Straße sind im Kalender keine Gelbe-Tonne-Termine hinterlegt. Bei Fr
 <div class="druck-kalender" id="druck-kalender" aria-hidden="true"></div>
 
 <script>
-const DATA_URL = "https://formcycle.owl-it.de/frontend-server/datenquellejson?mandantName=Stadt-Porta-Westfalica&name=Appointment2027_PDFERstellung_kompakt";
+const DATA_URL = "data/abfall_2027.json";
 const STRASSEN_URL = "data/streets.json";
 
 const FRAKTIONEN = {
@@ -691,7 +692,7 @@ function legeOptionAn(text, id, inhalt) {
         li.setAttribute("aria-disabled", "true");
     }
     li.textContent = text;
-    if (inhalt) li.addEventListener("mousedown", e => { e.preventDefault(); inhalt(); });
+    if (inhalt) li.addEventListener("pointerdown", e => { e.preventDefault(); inhalt(); });
     strassenListe.appendChild(li);
     return li;
 }
@@ -1140,13 +1141,24 @@ function renderDruck() {
 }
 
 async function ladeJson(url) {
-    const antwort = await fetch(url, { cache: "no-store" });
-    if (!antwort.ok) throw new Error("HTTP " + antwort.status + " bei " + url);
-    const text = await antwort.text();
-    if (text.trimStart().startsWith("<")) {
-        throw new Error("Statt JSON kam eine HTML-Seite von " + url + ". Ist die Datei hochgeladen und die Adresse richtig?");
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    try {
+        const antwort = await fetch(url, { cache: "no-store", signal: controller.signal });
+        if (!antwort.ok) throw new Error("HTTP " + antwort.status + " bei " + url);
+        const text = await antwort.text();
+        if (text.trimStart().startsWith("<")) {
+            throw new Error("Statt JSON kam eine HTML-Seite von " + url + ". Ist die Datei hochgeladen und die Adresse richtig?");
+        }
+        return JSON.parse(text);
+    } catch (fehler) {
+        if (fehler.name === "AbortError") {
+            throw new Error("Zeitüberschreitung beim Laden von " + url);
+        }
+        throw fehler;
+    } finally {
+        clearTimeout(timeout);
     }
-    return JSON.parse(text);
 }
 
 async function ladeStrassen() {
