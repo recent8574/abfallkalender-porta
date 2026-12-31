@@ -21,11 +21,21 @@ Eine statische Web-App für Abfuhrtermine in **Porta Westfalica** für das Jahr 
 
 ## Daten
 
-Die App lädt sowohl die Straßenliste als auch die Abfuhrtermine direkt aus dem Repository. Zur Laufzeit sind keine externen Datenquellen erforderlich:
+Die Straßenliste und alle Abfuhrtermine für 2027 werden aus den versionierten Dateien im Repository geladen:
 
 ```text
 data/streets.json
 data/abfall_2027.json
 ```
 
-Zum lokalen Testen die Dateien über einen Webserver öffnen (zum Beispiel `python3 -m http.server`), da Browser lokale JSON-Dateien beim direkten Öffnen der HTML-Datei blockieren können.
+Die App fragt diese Dateien über dieselbe Website ab. Zum Anzeigen der Termine ist daher keine Verbindung zu einer externen Datenquelle erforderlich. Änderungen an den Dateien werden mit dem jeweiligen Repository-Stand veröffentlicht.
+
+## Lokal starten
+
+Im Stammverzeichnis des Repositorys einen einfachen Webserver starten:
+
+```sh
+python3 -m http.server 8000
+```
+
+Anschließend http://localhost:8000/ im Browser öffnen. Die HTML-Datei sollte nicht direkt über `file://` geöffnet werden, da Browser in diesem Modus das Laden der JSON-Dateien blockieren können.
