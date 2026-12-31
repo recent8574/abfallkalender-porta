@@ -1,27 +1,27 @@
 # Abfallkalender Porta Westfalica
 
-Abfuhrtermine 2027 als Web-App: Kalender, ICS-Export & Druck.
+Eine statische Web-App für Abfuhrtermine in **Porta Westfalica** für das Jahr 2027.
 
-## Nutzung
+**Live-App:** https://recent8574.github.io/abfallkalender-porta/
 
-https://toas-koas.github.io/abfallkalender-porta/
+> Dies ist ein privates, nicht-kommerzielles Projekt. Es besteht keine Gewähr für Richtigkeit oder Vollständigkeit der Abfuhrtermine.
 
-1. Straße wählen
-2. Abfallarten ankreuzen
-3. ICS herunterladen oder Kalender drucken
+## Funktionen
 
-## Selbst hosten
+- Suche und Auswahl von Straßen
+- Auswahl einzelner Abfallarten
+- Anzeige des nächsten Abfuhrtermins
+- Terminliste und Monatskalender
+- ICS-Download für Kalender-Apps
+- Erinnerungszeit für Kalender-Events
+- Teilbare Links zur ausgewählten Straße und Abfallarten
+- Druckansichten als Terminliste, Jahresübersicht oder Matrix
+- Mobile Darstellung
+- Tastaturbedienung und reduzierte Bewegungen
 
-    git clone https://github.com/toas-koas/abfallkalender-porta.git
-    cd abfallkalender-porta
-    python3 -m http.server 8080
-    # → http://localhost:8080
+## Daten
 
-## Datenquelle
+Alle Abfuhrtermine liegen lokal in:
 
-Offene JSON-API der Stadt Porta Westfalica (formcycle.owl-it.de).
-Keine Registrierung, kein API-Key.
-
-## Lizenz
-
-MIT
+```text
+data/abfall_2027.json
