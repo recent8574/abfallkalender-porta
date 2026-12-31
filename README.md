@@ -28,7 +28,7 @@ Eine private, nicht-kommerzielle Web-App mit Abfuhrterminen für Porta Westfalic
 - [Porta Westfalica im deutschen App Store suchen](https://apps.apple.com/de/search?term=Porta%20Westfalica)
 - [Abfallformular der Stadt](https://formcycle.owl-it.de/frontend-server/form/provide/2898/)
 
-Die Stadt informiert, dass das bisherige Abfallnavi zum 1. Januar 2027 eingestellt wird. Bestehende Abonnements und Einstellungen werden nicht automatisch in die Porta Westfalica App übernommen. Die App unterstützt mehrere Adressen, individuelle Abfallarten und Erinnerungen sowie Push-Hinweise bei kurzfristigen Änderungen. Details und Aktualisierungen bitte auf den offiziellen Seiten prüfen.
+Die Stadt informiert, dass das bisherige Abfallnavi zum 1. Januar 2027 eingestellt wird. Bestehende Abonnements und Einstellungen werden nicht automatisch in die Porta Westfalica App übernommen. Die App unterstützt mehrere Adressen und individuell auswählbare Abfallarten. In den bereitgestellten Android-Screenshots lassen sich Adressen benennen, unterschiedliche Tonnenarten (auch 1100-l-Varianten) auswählen und Erinnerungen für den Vortag mit einer konkreten Uhrzeit einstellen. Die Stadt nennt außerdem Push-Hinweise bei kurzfristigen Änderungen. Details und Aktualisierungen bitte auf den offiziellen Seiten prüfen.
 
 ## Daten
 
