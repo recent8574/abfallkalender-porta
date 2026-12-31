@@ -14,13 +14,13 @@
   *,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}
 }
 
-body{font-family:system-ui,sans-serif;background:#f0f4f0;color:#333;line-height:1.6}
+body{font-family:system-ui,sans-serif;background:#f0f4f0;color:#333;line-height:1.5;-webkit-text-size-adjust:100%}
 .skip-link{position:absolute;top:-40px;left:0;background:#2c5f2d;color:#fff;padding:.5rem 1rem;z-index:2000;font-size:.9rem}
 .skip-link:focus{top:0}
-.container{max-width:700px;margin:2rem auto;padding:0 1rem}
-h1{font-size:1.4rem;color:#2c5f2d;margin-bottom:.3rem}
-.sub{color:#555;font-size:.9rem;margin-bottom:1.5rem}
-.card{background:#fff;border-radius:12px;padding:1.5rem;margin-bottom:1rem;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.container{max-width:700px;margin:1.5rem auto;padding:0 1rem}
+h1{font-size:1.4rem;color:#2c5f2d;margin-bottom:.2rem}
+.sub{color:#555;font-size:.9rem;margin-bottom:1rem}
+.card{background:#fff;border-radius:12px;padding:1.25rem;margin-bottom:1rem;box-shadow:0 2px 8px rgba(0,0,0,.06)}
 
 /* ─── Formularelemente ─── */
 label{display:block;font-weight:600;margin-bottom:.3rem;font-size:.9rem}
@@ -29,15 +29,34 @@ select:hover{border-color:#999}
 select:focus{border-color:#2c5f2d;box-shadow:0 0 0 3px rgba(44,95,45,.15)}
 select:focus:not(:focus-visible){outline:none}
 select:focus-visible{outline:3px solid #2c5f2d;outline-offset:2px}
-select+select,select+.checks{margin-top:1rem}
-.checks{display:grid;grid-template-columns:1fr 1fr;gap:.4rem .8rem;margin-bottom:1rem}
-.checks label{display:flex;align-items:center;gap:.5rem;font-weight:400;font-size:.9rem;cursor:pointer;padding:.3rem .4rem;border-radius:4px}
+
+/* ─── Straßensuche (Combobox) ─── */
+.combo{position:relative}
+.combo-input{width:100%;padding:.6rem .8rem;border:2px solid #e0e0e0;border-radius:8px;font-size:1rem;background:#fff;color:#333;font-family:inherit}
+.combo-input:hover{border-color:#999}
+.combo-input:focus{border-color:#2c5f2d;box-shadow:0 0 0 3px rgba(44,95,45,.15);outline:none}
+.combo-input:focus-visible{outline:3px solid #2c5f2d;outline-offset:2px}
+.combo-input:disabled{background:#f5f5f5;color:#777}
+.strassen-liste{position:absolute;z-index:50;left:0;right:0;top:100%;margin-top:4px;max-height:min(50vh,300px);overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff;border:2px solid #2c5f2d;border-radius:8px;list-style:none;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+.strassen-liste[hidden]{display:none}
+.strassen-liste .opt{padding:.7rem .8rem;min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:.95rem;border-bottom:1px solid #eee}
+.strassen-liste .opt:last-child{border-bottom:none}
+.strassen-liste .opt:hover{background:#f5f9f5}
+.strassen-liste .opt[aria-selected="true"]{background:#e8f5e9;color:#1b5e20;font-weight:600}
+.strassen-liste .opt-leer{color:#666;cursor:default;font-style:italic}
+.strassen-liste .opt-leer:hover{background:none}
+.hilfe{color:#555;font-size:.8rem;margin-top:.4rem;min-height:1.1em}
+
+/* ─── Abfallarten ─── */
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:.3rem .6rem;margin-bottom:1rem}
+.checks label{display:flex;align-items:center;gap:.5rem;font-weight:400;font-size:.9rem;cursor:pointer;padding:.35rem .4rem;border-radius:6px;min-height:44px;margin:0}
 .checks label:hover{background:#f5f5f5}
-.checks input{width:auto;accent-color:#2c5f2d}
+.checks input{width:20px;height:20px;flex-shrink:0;accent-color:#2c5f2d;cursor:pointer}
+.checks .tonne{width:18px;height:22px}
 
 /* ─── Buttons ─── */
 .btn-row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-bottom:1rem}
-.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.7rem 1.2rem;border:none;border-radius:8px;font-size:.9rem;font-weight:600;cursor:pointer;transition:background .2s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.7rem 1.1rem;min-height:44px;border:none;border-radius:8px;font-size:.9rem;font-weight:600;cursor:pointer;transition:background .2s;font-family:inherit}
 .btn svg{width:18px;height:18px;flex-shrink:0}
 .btn-ics{background:#2e7d32;color:#fff}
 .btn-ics:hover{background:#1b5e20}
@@ -51,25 +70,26 @@ select+select,select+.checks{margin-top:1rem}
 .btn-close:hover{background:#424242}
 
 /* ─── Einstellungen ─── */
-.einstellungen{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;margin-bottom:1rem}
+.einstellungen{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:1rem}
 .einstellungen label{margin:0;font-size:.9rem}
-.einstellungen select{width:auto;padding:.4rem 2.2rem .4rem .6rem;font-size:.9rem}
+.einstellungen select{width:auto;padding:.4rem 2.2rem .4rem .6rem;font-size:.95rem;min-height:44px}
 
 /* ─── Banner: Nächste Abfuhr ─── */
-.naechste{background:#e8f5e9;border-left:4px solid #2e7d32;padding:.8rem 1rem;border-radius:6px;margin-bottom:1rem;font-size:.95rem;display:flex;align-items:center;gap:.6rem}
+.naechste{background:#e8f5e9;border-left:4px solid #2e7d32;padding:.7rem .9rem;border-radius:6px;margin-bottom:1rem;font-size:.95rem;display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
 .naechste strong{color:#1b5e20}
 .naechste svg{width:24px;height:28px;flex-shrink:0}
 .naechste .tage{display:inline-block;background:#2e7d32;color:#fff;font-size:.7rem;font-weight:700;padding:.15rem .5rem;border-radius:4px;margin-left:.3rem}
 
 /* ─── Tabs ─── */
 .tabs{display:flex;gap:0;margin-bottom:1rem;border-bottom:2px solid #e0e0e0}
-.tab{padding:.5rem 1rem;font-size:.9rem;font-weight:600;cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-2px;color:#666}
+.tab{padding:.6rem 1rem;min-height:44px;font-size:.9rem;font-weight:600;cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-2px;color:#666;font-family:inherit}
 .tab[aria-selected="true"]{border-bottom-color:#2e7d32;color:#2c5f2d}
 .tab:hover{color:#2c5f2d}
 .tab-content{display:none}
 .tab-content[aria-hidden="false"]{display:block}
 
 /* ─── Tabelle ─── */
+.tabellen-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse;font-size:.85rem}
 th,td{padding:.5rem .4rem;text-align:left;border-bottom:1px solid #eee;vertical-align:middle}
 th{background:#f8f9fa}
@@ -88,11 +108,13 @@ td.datum{white-space:nowrap;font-variant-numeric:tabular-nums;min-width:140px}
 /* ─── Hinweise ─── */
 .hinweis{color:#555;font-size:.85rem;margin-top:.8rem}
 .hinweis-warnung{color:#7c2d12;font-size:.85rem;margin-top:.8rem;padding:.5rem .8rem;background:#fef3c7;border-radius:6px;border-left:4px solid #f59e0b}
-.termin-liste{max-height:400px;overflow-y:auto}
+.termin-liste{max-height:400px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 footer{text-align:center;margin-top:2rem;font-size:.75rem;color:#666}
 
 /* ─── Kalender (Screen) ─── */
-.kalender{margin-top:1rem;display:grid;gap:1.5rem}
+.kal-ansicht{margin-bottom:.8rem}
+.kal-ansicht select{width:auto;min-height:44px}
+.kalender{margin-top:1rem;display:grid;gap:1.5rem;grid-template-columns:repeat(var(--spalten,2),1fr)}
 .kalender .monat h3{font-size:1rem;margin-bottom:.5rem;color:#444}
 .kalender .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
 .kalender .grid .dow{font-size:.7rem;font-weight:700;color:#666;padding:.3rem 0}
@@ -109,18 +131,18 @@ footer{text-align:center;margin-top:2rem;font-size:.75rem;color:#666}
 .dot-99{background:#00838f}
 
 /* ─── Druckvorschau (Modal) ─── */
-.vorschau-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:1000;overflow-y:auto;padding:1rem}
+.vorschau-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:1000;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:1rem}
 .vorschau-overlay.active{display:block}
-.vorschau-inhalt{max-width:1100px;margin:0 auto;background:#fff;border-radius:8px;padding:1.5rem}
+.vorschau-inhalt{max-width:1100px;margin:0 auto;background:#fff;border-radius:8px;padding:1.25rem}
 .vorschau-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem}
-.vorschau-top .vorschau-btns{display:flex;gap:.5rem}
+.vorschau-top .vorschau-btns{display:flex;gap:.5rem;flex-wrap:wrap}
 .vorschau-top label{font-weight:600;font-size:.95rem;margin:0}
-.vorschau-top select{width:auto;padding:.5rem 2.5rem .5rem .8rem;font-size:.95rem;font-weight:600;border:2px solid #ccc}
+.vorschau-top select{width:auto;padding:.5rem 2.5rem .5rem .8rem;font-size:.95rem;font-weight:600;border:2px solid #ccc;min-height:44px}
 
 /* Vorschau-Rahmen (nur Screen) */
 #vorschau-content{
   border:1px solid #ccc;border-radius:4px;background:#e8e8e8;padding:12px;
-  overflow-x:auto;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;
 }
 #vorschau-content .druck-blatt{
   background:#fff;
@@ -293,11 +315,61 @@ footer{text-align:center;margin-top:2rem;font-size:.75rem;color:#666}
   }
 }
 
-@media(max-width:480px){
+/* ─── Smartphones & kleine Bildschirme ─── */
+@media(max-width:600px){
+  .container{margin:.75rem auto;padding:0 .75rem}
+  h1{font-size:1.25rem}
+  .sub{font-size:.85rem;margin-bottom:.75rem}
+  .card{padding:1rem;border-radius:10px;margin-bottom:.75rem}
+
+  /* Abfallarten: zweispaltig, kompakter */
+  .checks{grid-template-columns:1fr 1fr;gap:.1rem .3rem}
+  .checks label{font-size:.82rem;padding:.3rem .25rem;gap:.35rem}
+
+  /* Buttons: zwei nebeneinander, Link über die volle Breite */
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+  .btn{width:100%;padding:.6rem .5rem;font-size:.85rem}
+  .btn-share{grid-column:1 / -1}
+
+  /* Einstellungen: untereinander, volle Breite */
+  .einstellungen{flex-direction:column;align-items:stretch;gap:.4rem}
+  .einstellungen select{width:100%}
+
+  /* Tabs: gleiche Breite */
+  .tab{flex:1;text-align:center;padding:.6rem .25rem;font-size:.85rem}
+
+  /* Liste: volle Höhe, kein verschachtelter Scrollbereich */
+  .termin-liste{max-height:none;overflow:visible}
+  th,td{padding:.4rem .3rem}
+  td.datum{white-space:normal;min-width:0;font-size:.8rem}
+  td .tonne{width:16px;height:20px}
+
+  /* Kalender: ein Monat pro Zeile, Tage größer antippbar */
+  .kalender{grid-template-columns:1fr !important;gap:1rem}
+  .kalender .grid{gap:3px}
+  .kalender .grid .day{padding:.45rem .1rem .6rem;font-size:.85rem}
+  .kal-ansicht{display:none}
+
+  /* Druckvorschau: Modal voller Bildschirm, Inhalt bleibt lesbar durch Scrollen */
+  .vorschau-overlay{padding:0}
+  .vorschau-inhalt{border-radius:0;min-height:100%;padding:.8rem}
+  .vorschau-top{flex-direction:column;align-items:stretch}
+  .vorschau-top > div{width:100%}
+  .vorschau-top select{width:100%}
+  .vorschau-top .vorschau-btns{width:100%}
+  .vorschau-top .vorschau-btns .btn{flex:1}
+  #vorschau-content{padding:6px}
+  #vorschau-content .druck-blatt{min-width:720px;padding:6mm}
+
+  .naechste{font-size:.9rem}
+  .hinweis-warnung{font-size:.82rem}
+  footer{font-size:.7rem}
+}
+
+@media(max-width:360px){
   .checks{grid-template-columns:1fr}
-  .kalender .grid .day{padding:.3rem .1rem .5rem;font-size:.75rem}
-  .btn-row{flex-direction:column}
-  .btn{width:100%;justify-content:center}
+  .btn-row{grid-template-columns:1fr}
+  .btn-share{grid-column:auto}
 }
 </style>
 </head>
@@ -309,12 +381,19 @@ footer{text-align:center;margin-top:2rem;font-size:.75rem;color:#666}
 <p class="sub">Porta Westfalica 2027 · Abfuhrtermine, Kalender &amp; ICS-Export</p>
 
 <div class="card">
-<label for="strasse">Straße wählen</label>
-<select id="strasse">
-<option value="">-- Lade Straßen… --</option>
-</select>
+<label for="strasse-suche">Straße suchen oder wählen</label>
+<div class="combo">
+<input type="text" id="strasse-suche" class="combo-input"
+       role="combobox" aria-expanded="false" aria-controls="strassen-liste"
+       aria-autocomplete="list" aria-describedby="strasse-hilfe"
+       autocomplete="off" autocapitalize="off" spellcheck="false"
+       placeholder="Lade Straßen…" disabled>
+<ul id="strassen-liste" class="strassen-liste" role="listbox" aria-label="Passende Straßen" hidden></ul>
+</div>
+<p id="strasse-hilfe" class="hilfe">Tippen zum Filtern. Pfeiltasten wählen, Enter übernimmt, Escape schließt.</p>
+<p id="strasse-status" class="hilfe" role="status" aria-live="polite"></p>
 
-<fieldset style="border:none;padding:0;margin:0">
+<fieldset style="border:none;padding:0;margin:.5rem 0 0">
 <legend style="font-weight:600;font-size:.9rem;margin-bottom:.3rem;padding:0">Abfallarten</legend>
 <div class="checks" id="checks">
 <label for="cb-90"><input type="checkbox" id="cb-90" value="90" checked>
@@ -346,33 +425,10 @@ Schadstoffmobil</label>
 Windel</label>
 </div>
 </fieldset>
+</div>
 
 <div id="results" aria-live="polite" style="display:none">
 <div class="naechste" id="naechste" role="status" style="display:none"></div>
-
-<div class="tabs" role="tablist" aria-label="Ansicht wählen">
-<button class="tab" role="tab" id="tab-liste" aria-selected="true" aria-controls="panel-liste" tabindex="0">Liste</button>
-<button class="tab" role="tab" id="tab-kalender" aria-selected="false" aria-controls="panel-kalender" tabindex="-1">Kalender</button>
-</div>
-
-<div class="tab-content" id="panel-liste" role="tabpanel" aria-labelledby="tab-liste" aria-hidden="false">
-<div class="termin-liste" id="liste"></div>
-</div>
-<div class="tab-content" id="panel-kalender" role="tabpanel" aria-labelledby="tab-kalender" aria-hidden="true">
-<div class="kal-ansicht">
-<label for="kalansicht">Monate nebeneinander:</label>
-<select id="kalansicht">
-<option value="1">1</option>
-<option value="2" selected>2</option>
-<option value="3">3</option>
-</select>
-</div>
-<div class="kalender" id="kalender" role="region" aria-label="Monatskalender 2027"></div>
-</div>
-
-<p class="hinweis-warnung" id="hinweis-gelb" role="status" style="display:none">
-Für diese Straße sind im Kalender keine Gelbe-Tonne-Termine hinterlegt. Bei Fragen zur Abholung hilft der Baubetriebshof der Stadt: 0571 791-549.
-</p>
 
 <div class="einstellungen">
 <label for="erinnerung">Erinnerung:</label>
@@ -395,12 +451,43 @@ Für diese Straße sind im Kalender keine Gelbe-Tonne-Termine hinterlegt. Bei Fr
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
 <span>Link kopieren</span></button>
 </div>
+
+<div class="tabs" role="tablist" aria-label="Ansicht wählen">
+<button class="tab" role="tab" id="tab-liste" aria-selected="true" aria-controls="panel-liste" tabindex="0">Liste</button>
+<button class="tab" role="tab" id="tab-kalender" aria-selected="false" aria-controls="panel-kalender" tabindex="-1">Kalender</button>
+</div>
+
+<div class="tab-content" id="panel-liste" role="tabpanel" aria-labelledby="tab-liste" aria-hidden="false">
+<div class="termin-liste tabellen-wrap" id="liste"></div>
+</div>
+<div class="tab-content" id="panel-kalender" role="tabpanel" aria-labelledby="tab-kalender" aria-hidden="true">
+<div class="kal-ansicht">
+<label for="kalansicht">Monate nebeneinander:</label>
+<select id="kalansicht">
+<option value="1">1</option>
+<option value="2" selected>2</option>
+<option value="3">3</option>
+</select>
+</div>
+<div class="kalender" id="kalender" role="region" aria-label="Monatskalender 2027"></div>
+</div>
+
+<p class="hinweis-warnung" id="hinweis-gelb" role="status" style="display:none">
+Für diese Straße sind im Kalender keine Gelbe-Tonne-Termine hinterlegt. Bei Fragen zur Abholung hilft der Baubetriebshof der Stadt: 0571 791-549.
+</p>
+
 </div>
 
 <footer>
   <p>Datenquelle: Stadt Porta Westfalica · formcycle.owl-it.de</p>
   <p style="margin-top:.3rem">Privates, nicht-kommerzielles Projekt. Keine Gewähr für Richtigkeit und Vollständigkeit der Abfuhrtermine.</p>
-</footer>   
+  <p style="margin-top:.5rem">
+    Fehler oder Verbesserungsvorschläge bitte über
+    <a href="https://github.com/toas-koas/abfallkalender-porta/issues" target="_blank" rel="noopener">GitHub (Issues)</a>
+    melden. Alternativ per E-Mail an
+    <a href="mailto:abfall-porta@unbox.at">abfall-porta@unbox.at</a>.
+  </p>
+</footer>
 </div>
 
 <!-- Druckvorschau Modal (außerhalb des Hauptbereichs, damit Screenreader sie erreichen) -->
@@ -408,7 +495,7 @@ Für diese Straße sind im Kalender keine Gelbe-Tonne-Termine hinterlegt. Bei Fr
 <div class="vorschau-inhalt">
 <h2 id="vorschau-titel" style="font-size:1.1rem;margin-bottom:1rem">Druckvorschau</h2>
 <div class="vorschau-top">
-<div style="display:flex;align-items:center;gap:.5rem">
+<div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap">
 <label for="drucklayout">Drucklayout:</label>
 <select id="drucklayout" onchange="aktualisiereVorschau()">
 <option value="liste">Terminliste (4 Spalten)</option>
@@ -448,6 +535,7 @@ const LABELS = { "90":"G","93":"G","91":"R","92":"P","95":"P","96":"B","97":"S",
 const MONATE = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 const DOW = ["Mo","Di","Mi","Do","Fr","Sa","So"];
 const DOW_KURZ = ["Mo","Di","Mi","Do","Fr","Sa","So"];
+const STRASSEN_MAX_TREFFER = 40;
 
 const BERLIN_FMT = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/Berlin",
@@ -458,6 +546,11 @@ let alleTermine = null;
 let aktuelleTermine = [];
 let aktuelleStrasse = "";
 let letzterFokus = null;
+
+let STRASSEN = [];            // [{ id, name }]
+let gewaehlteStrasse = null;  // { id, name }
+let aktuelleTreffer = [];     // Treffer der offenen Vorschlagsliste
+let strassenAuswahl = -1;     // Index des markierten Vorschlags
 
 function berlinYmd(ts) {
     const teile = BERLIN_FMT.formatToParts(new Date(Number(ts)));
@@ -527,6 +620,16 @@ function escHtml(text) {
         .replace(/'/g,"&#39;");
 }
 
+/* Für den Vergleich bei der Suche: Groß/Klein und Umlaute egal */
+function normalisiere(text) {
+    return String(text).toLowerCase()
+        .replace(/ä/g,"a").replace(/ö/g,"o").replace(/ü/g,"u").replace(/ß/g,"ss")
+        .replace(/\s+/g," ").trim();
+}
+
+function aktuellerStrassenId() { return gewaehlteStrasse ? gewaehlteStrasse.id : ""; }
+function aktuellerStrassenName() { return gewaehlteStrasse ? gewaehlteStrasse.name : ""; }
+
 function gewaehlteAbfallarten() {
     return [...document.querySelectorAll("#checks input:checked")].map(el => el.value);
 }
@@ -557,26 +660,143 @@ function aktiviereTab(tab) {
     document.getElementById(tab.getAttribute("aria-controls")).setAttribute("aria-hidden", "false");
 }
 
-function getFocusable(container) {
-    return [...container.querySelectorAll(
-        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-    )].filter(el => el.offsetParent !== null || el === document.activeElement);
+/* ─── Straßensuche (Combobox) ─── */
+
+const suche = document.getElementById("strasse-suche");
+const strassenListe = document.getElementById("strassen-liste");
+const strassenStatus = document.getElementById("strasse-status");
+
+function strassenFilter(text) {
+    const q = normalisiere(text);
+    if (!q) return [];
+    const treffer = STRASSEN.filter(s => normalisiere(s.name).includes(q));
+    /* Treffer, die mit der Eingabe beginnen, zuerst */
+    treffer.sort((a, b) => {
+        const sa = normalisiere(a.name).startsWith(q) ? 0 : 1;
+        const sb = normalisiere(b.name).startsWith(q) ? 0 : 1;
+        return sa - sb || a.name.localeCompare(b.name, "de");
+    });
+    return treffer;
 }
 
-function trapFocus(e) {
-    if (e.key !== "Tab") return;
-    const overlay = document.getElementById("vorschau");
-    if (!overlay.classList.contains("active")) return;
-    const focusable = getFocusable(overlay);
-    if (!focusable.length) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (e.shiftKey) {
-        if (document.activeElement === first) { e.preventDefault(); last.focus(); }
+function legeOptionAn(text, id, inhalt) {
+    const li = document.createElement("li");
+    li.setAttribute("role", "option");
+    if (id) {
+        li.id = id;
+        li.className = "opt";
+        li.setAttribute("aria-selected", "false");
     } else {
-        if (document.activeElement === last) { e.preventDefault(); first.focus(); }
+        li.className = "opt opt-leer";
+        li.setAttribute("aria-disabled", "true");
     }
+    li.textContent = text;
+    if (inhalt) li.addEventListener("mousedown", e => { e.preventDefault(); inhalt(); });
+    strassenListe.appendChild(li);
+    return li;
 }
+
+function zeigeStrassenListe() {
+    const eingabe = suche.value.trim();
+    strassenListe.innerHTML = "";
+    strassenAuswahl = -1;
+    suche.removeAttribute("aria-activedescendant");
+
+    if (!eingabe || !STRASSEN.length) {
+        schliesseStrassenListe();
+        strassenStatus.textContent = "";
+        return;
+    }
+
+    const treffer = strassenFilter(eingabe);
+    aktuelleTreffer = treffer.slice(0, STRASSEN_MAX_TREFFER);
+
+    if (!treffer.length) {
+        legeOptionAn("Keine Straße gefunden");
+        strassenStatus.textContent = "Keine Straße gefunden. Anders schreiben oder weniger Buchstaben eingeben.";
+    } else {
+        aktuelleTreffer.forEach((s, i) => {
+            legeOptionAn(s.name, "strasse-opt-" + i, () => waehleStrasse(s));
+        });
+        if (treffer.length > STRASSEN_MAX_TREFFER) {
+            legeOptionAn((treffer.length - STRASSEN_MAX_TREFFER) + " weitere – bitte genauer tippen");
+        }
+        strassenStatus.textContent = treffer.length + " Treffer";
+    }
+    oeffneStrassenListe();
+}
+
+function oeffneStrassenListe() {
+    strassenListe.hidden = false;
+    suche.setAttribute("aria-expanded", "true");
+}
+
+function schliesseStrassenListe() {
+    strassenListe.hidden = true;
+    suche.setAttribute("aria-expanded", "false");
+    suche.removeAttribute("aria-activedescendant");
+    strassenAuswahl = -1;
+}
+
+function markiereOption(index) {
+    const opts = [...strassenListe.querySelectorAll('[role="option"]:not([aria-disabled="true"])')];
+    if (!opts.length) return;
+    strassenAuswahl = (index + opts.length) % opts.length;
+    opts.forEach((o, i) => o.setAttribute("aria-selected", i === strassenAuswahl ? "true" : "false"));
+    suche.setAttribute("aria-activedescendant", opts[strassenAuswahl].id);
+    opts[strassenAuswahl].scrollIntoView({ block: "nearest" });
+}
+
+function waehleStrasse(s) {
+    gewaehlteStrasse = s;
+    suche.value = s.name;
+    schliesseStrassenListe();
+    strassenStatus.textContent = "Ausgewählt: " + s.name;
+    zeigeTermine();
+}
+
+suche.addEventListener("input", zeigeStrassenListe);
+
+suche.addEventListener("keydown", e => {
+    const offen = !strassenListe.hidden;
+    if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (!offen) zeigeStrassenListe();
+        markiereOption(strassenAuswahl + 1);
+    } else if (e.key === "ArrowUp") {
+        if (offen) { e.preventDefault(); markiereOption(strassenAuswahl - 1); }
+    } else if (e.key === "Enter") {
+        if (!offen) return;
+        if (strassenAuswahl >= 0 && aktuelleTreffer[strassenAuswahl]) {
+            e.preventDefault();
+            waehleStrasse(aktuelleTreffer[strassenAuswahl]);
+        } else if (aktuelleTreffer.length === 1) {
+            e.preventDefault();
+            waehleStrasse(aktuelleTreffer[0]);
+        }
+    } else if (e.key === "Escape") {
+        if (offen) { e.preventDefault(); schliesseStrassenListe(); }
+    }
+});
+
+suche.addEventListener("focus", () => {
+    if (suche.value.trim()) zeigeStrassenListe();
+});
+
+suche.addEventListener("blur", () => {
+    /* Kurze Verzögerung, damit ein Klick auf einen Vorschlag noch zählt */
+    setTimeout(() => {
+        schliesseStrassenListe();
+        const exakt = STRASSEN.find(s => normalisiere(s.name) === normalisiere(suche.value));
+        if (exakt) {
+            if (exakt.id !== aktuellerStrassenId()) waehleStrasse(exakt);
+        } else {
+            suche.value = aktuellerStrassenName();
+        }
+    }, 150);
+});
+
+/* ─── Vorschau, Druck und Termine ─── */
 
 function zeigeVorschau() {
     if (!aktuelleTermine.length) {
@@ -600,6 +820,27 @@ function schliesseVorschau() {
     document.getElementById("inhalt").removeAttribute("aria-hidden");
     document.removeEventListener("keydown", modalKeyHandler);
     if (letzterFokus && typeof letzterFokus.focus === "function") letzterFokus.focus();
+}
+
+function getFocusable(container) {
+    return [...container.querySelectorAll(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )].filter(el => el.offsetParent !== null || el === document.activeElement);
+}
+
+function trapFocus(e) {
+    if (e.key !== "Tab") return;
+    const overlay = document.getElementById("vorschau");
+    if (!overlay.classList.contains("active")) return;
+    const focusable = getFocusable(overlay);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (e.shiftKey) {
+        if (document.activeElement === first) { e.preventDefault(); last.focus(); }
+    } else {
+        if (document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
 }
 
 function modalKeyHandler(e) {
@@ -666,7 +907,7 @@ function zeigeNaechste(termine) {
 function renderKalender(termine) {
     const cal = document.getElementById("kalender");
     const spalten = parseInt(document.getElementById("kalansicht").value) || 1;
-    cal.style.gridTemplateColumns = "repeat(" + spalten + ", 1fr)";
+    cal.style.setProperty("--spalten", spalten);
     cal.innerHTML = "";
 
     const monate = {};
@@ -909,21 +1150,20 @@ async function ladeJson(url) {
 }
 
 async function ladeStrassen() {
-    const wahl = document.getElementById("strasse");
     try {
         const roh = await ladeJson(STRASSEN_URL);
         const liste = Array.isArray(roh) ? roh : (roh.streets || []);
-        wahl.innerHTML = '<option value="">-- Straße wählen --</option>';
-        liste.forEach(eintrag => {
-            const id = typeof eintrag === "object" ? eintrag.id : eintrag;
-            const name = typeof eintrag === "object" ? eintrag.name : eintrag;
-            const opt = document.createElement("option");
-            opt.value = String(id);
-            opt.textContent = name;
-            wahl.appendChild(opt);
-        });
+        STRASSEN = liste
+            .map(e => typeof e === "object"
+                ? { id: String(e.id), name: String(e.name) }
+                : { id: String(e), name: String(e) })
+            .sort((a, b) => a.name.localeCompare(b.name, "de"));
+        suche.disabled = false;
+        suche.placeholder = "Straße eingeben";
     } catch (fehler) {
-        wahl.innerHTML = '<option value="">Straßenliste nicht ladbar</option>';
+        suche.disabled = true;
+        suche.placeholder = "Straßenliste nicht ladbar";
+        strassenStatus.textContent = "Straßenliste nicht ladbar: " + fehler.message;
         console.error(fehler);
     }
 }
@@ -936,7 +1176,7 @@ async function ladeTermine() {
 }
 
 async function zeigeTermine() {
-    const id = document.getElementById("strasse").value;
+    const id = aktuellerStrassenId();
     const gewaehlt = gewaehlteAbfallarten();
     const results = document.getElementById("results");
     const liste = document.getElementById("liste");
@@ -985,7 +1225,7 @@ async function zeigeTermine() {
     }
 
     aktuelleTermine = termine;
-    aktuelleStrasse = document.getElementById("strasse").options[document.getElementById("strasse").selectedIndex].textContent;
+    aktuelleStrasse = aktuellerStrassenName();
 
     zeigeNaechste(termine);
 
@@ -1006,11 +1246,15 @@ async function zeigeTermine() {
     btnShare.style.display = "inline-flex";
 }
 
+function folgeAbfallarten() {
+    /* Hakenänderungen aktualisieren die Ansicht, ohne die Straße zu verlieren */
+    if (aktuellerStrassenId()) zeigeTermine();
+}
+
 function downloadICS() {
-    const id = document.getElementById("strasse").value;
+    const id = aktuellerStrassenId();
     const gewaehlt = gewaehlteAbfallarten();
-    const wahl = document.getElementById("strasse");
-    const strasse = wahl.options[wahl.selectedIndex].textContent;
+    const strasse = aktuellerStrassenName();
     const erinnerung = document.getElementById("erinnerung").value;
     const daten = (alleTermine || [])
         .filter(r => String(r[0]) === id)
@@ -1066,7 +1310,7 @@ function downloadICS() {
 }
 
 function shareLink() {
-    const id = document.getElementById("strasse").value;
+    const id = aktuellerStrassenId();
     const abfall = gewaehlteAbfallarten().join(",");
     const url = location.origin + location.pathname + "?s=" + encodeURIComponent(id) + "&a=" + encodeURIComponent(abfall);
     const btn = document.getElementById("btn-share");
@@ -1094,8 +1338,7 @@ function ladeUrlParams() {
     return { s: s || "", a: a ? a.split(",") : null };
 }
 
-document.getElementById("strasse").addEventListener("change", zeigeTermine);
-document.getElementById("checks").addEventListener("change", zeigeTermine);
+document.getElementById("checks").addEventListener("change", folgeAbfallarten);
 document.getElementById("kalansicht").addEventListener("change", () => {
     if (aktuelleTermine.length) renderKalender(aktuelleTermine);
 });
@@ -1104,14 +1347,14 @@ initTabs();
 
 ladeStrassen().then(() => {
     const params = ladeUrlParams();
+    if (params.a) {
+        document.querySelectorAll("#checks input").forEach(cb => {
+            cb.checked = params.a.includes(cb.value);
+        });
+    }
     if (params.s) {
-        document.getElementById("strasse").value = params.s;
-        if (params.a) {
-            document.querySelectorAll("#checks input").forEach(cb => {
-                cb.checked = params.a.includes(cb.value);
-            });
-        }
-        zeigeTermine();
+        const gefunden = STRASSEN.find(s => s.id === params.s);
+        if (gefunden) waehleStrasse(gefunden);
     }
 });
 </script>
