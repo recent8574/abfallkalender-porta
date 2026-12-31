@@ -467,6 +467,7 @@ Windel</label>
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
 <span>Link kopieren</span></button>
 </div>
+<p class="hinweis" id="ics-hilfe" role="note">ICS-Download klappt nicht? Wenn du diese Seite in Facebook geöffnet hast, öffne sie im normalen Browser (Safari oder Chrome) und tippe dort erneut auf „ICS herunterladen“.</p>
 
 <div class="tabs" role="tablist" aria-label="Ansicht wählen">
 <button class="tab" role="tab" id="tab-liste" aria-selected="true" aria-controls="panel-liste" tabindex="0">Liste</button>
@@ -1344,8 +1345,14 @@ function downloadICS() {
     const a = document.createElement("a");
     a.href = url;
     a.download = "abfall_" + id + "_" + strasse.replace(/[^a-zA-Z0-9]/g,"_") + "_2027.ics";
-    a.click();
-    URL.revokeObjectURL(url);
+    a.hidden = true;
+    document.body.append(a);
+    try {
+        a.click();
+    } finally {
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
 }
 
 function shareLink() {
