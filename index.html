@@ -20,8 +20,16 @@ body{font-family:system-ui,sans-serif;background:#f0f4f0;color:#333;line-height:
 .skip-link:focus{top:0}
 .container{max-width:700px;margin:1.5rem auto;padding:0 1rem}
 h1{font-size:1.4rem;color:#2c5f2d;margin-bottom:.2rem}
+h1 .marke{display:inline-flex;align-items:center;justify-content:center;margin-right:.25rem}
 .sub{color:#555;font-size:.9rem;margin-bottom:1rem}
 .card{background:#fff;border-radius:12px;padding:1.25rem;margin-bottom:1rem;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+
+/* ─── Externe Links ─── */
+.service-links{display:grid;gap:.5rem;margin-top:.7rem}
+.service-links a{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:44px;padding:.65rem .8rem;border:1px solid #dfe7df;border-radius:8px;color:#1b5e20;background:#f8fbf8;font-size:.85rem;font-weight:600;text-decoration:none}
+.service-links a::after{content:"↗";font-size:1rem;line-height:1;flex-shrink:0}
+.service-links a:hover{background:#edf6ed;border-color:#b7cbb7}
+.service-links a:active{background:#e3f0e3}
 
 /* ─── Formularelemente ─── */
 label{display:block;font-weight:600;margin-bottom:.3rem;font-size:.9rem}
@@ -318,14 +326,19 @@ footer{text-align:center;margin-top:2rem;font-size:.75rem;color:#666}
 
 /* ─── Smartphones & kleine Bildschirme ─── */
 @media(max-width:600px){
-  .container{margin:.75rem auto;padding:0 .75rem}
-  h1{font-size:1.25rem}
-  .sub{font-size:.85rem;margin-bottom:.75rem}
-  .card{padding:1rem;border-radius:10px;margin-bottom:.75rem}
+  body{background:#eef3ef}
+  .container{margin:.5rem auto;padding:0 .65rem}
+  h1{font-size:1.35rem;line-height:1.2}
+  h1 .marke{font-size:1.25rem}
+  .sub{font-size:.82rem;line-height:1.45;margin:.35rem 0 .8rem}
+  .card{padding:.9rem;border-radius:12px;margin-bottom:.65rem}
 
-  /* Abfallarten: zweispaltig, kompakter */
-  .checks{grid-template-columns:1fr 1fr;gap:.1rem .3rem}
-  .checks label{font-size:.82rem;padding:.3rem .25rem;gap:.35rem}
+  /* Abfallarten: große, leicht antippbare Zeilen */
+  .checks{grid-template-columns:1fr;gap:.15rem}
+  .checks label{font-size:.88rem;padding:.32rem .35rem;gap:.55rem}
+  .checks input{width:22px;height:22px}
+  .checks .tonne{width:20px;height:24px}
+  .combo-input{min-height:48px;font-size:1rem}
 
   /* Buttons: zwei nebeneinander, Link über die volle Breite */
   .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
@@ -359,6 +372,8 @@ footer{text-align:center;margin-top:2rem;font-size:.75rem;color:#666}
   .vorschau-top select{width:100%}
   .vorschau-top .vorschau-btns{width:100%}
   .vorschau-top .vorschau-btns .btn{flex:1}
+  .service-links{gap:.4rem}
+  .service-links a{font-size:.82rem}
   #vorschau-content{padding:6px}
   #vorschau-content .druck-blatt{min-width:720px;padding:6mm}
 
@@ -378,7 +393,7 @@ footer{text-align:center;margin-top:2rem;font-size:.75rem;color:#666}
 <a href="#inhalt" class="skip-link">Zum Inhalt springen</a>
 
 <div class="container" id="inhalt">
-<h1>♻️ Abfallkalender</h1>
+<h1><span class="marke" aria-hidden="true">♻️</span>Abfallkalender</h1>
 <p class="sub">Porta Westfalica 2027 · Abfuhrtermine, Kalender &amp; ICS-Export</p>
 
 <div class="card">
@@ -483,12 +498,11 @@ Für diese Straße sind im Kalender keine Gelbe-Tonne-Termine hinterlegt. Bei Fr
 <h2 id="abfuhr-info" style="font-size:1.05rem;margin-bottom:.5rem;color:#2c5f2d">Informationen zur Abfuhr</h2>
 <p>Die Übersicht enthält die für 2027 hinterlegten Abfuhrtermine für Restmüll, Papier, Bio- und Saisonbioabfall, Gelbe Tonne, Schadstoffmobil und Windeltonne. Wähle die passenden Abfallarten aus, um die nächsten Termine als Liste oder Monatskalender zu sehen. Termine lassen sich außerdem drucken oder als ICS-Datei in eine Kalender-App übernehmen.</p>
 <p class="hinweis">Diese private Übersicht ersetzt nicht den offiziellen Kalender. Prüfe verbindliche Termine und Hinweise zur Bereitstellung direkt bei der Stadt Porta Westfalica.</p>
-<p style="margin-top:.7rem">
+<nav class="service-links" aria-label="Offizielle Angebote der Stadt">
   <a href="https://www.portawestfalica.de/aktuelles/news/2026/abfallkalender/" target="_blank" rel="noopener">Original-Abfallkalender der Stadt</a>
-  · <a href="https://www.portawestfalica.de/service/app/" target="_blank" rel="noopener">App der Stadt Porta Westfalica</a>
-  · <a href="https://formcycle.owl-it.de/frontend-server/form/provide/2898/" target="_blank" rel="noopener">Abfallformular der Stadt</a>
-  · <a href="https://recent8574.github.io/abfallkalender-porta/" target="_blank" rel="noopener">Diese Web-App öffnen</a>
-</p>
+  <a href="https://www.portawestfalica.de/service/app/" target="_blank" rel="noopener">App der Stadt Porta Westfalica</a>
+  <a href="https://formcycle.owl-it.de/frontend-server/form/provide/2898/" target="_blank" rel="noopener">Abfallformular der Stadt</a>
+</nav>
 <p class="hinweis">Bei Fragen zur Abholung: Baubetriebshof der Stadt, 0571 791-549.</p>
 </section>
 
