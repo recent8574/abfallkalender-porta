@@ -4,6 +4,8 @@ Eine statische Web-App für Abfuhrtermine in **Porta Westfalica** für das Jahr 
 
 **Live-App:** https://recent8574.github.io/abfallkalender-porta/
 
+**Original-Abfallkalender und Abfallinformationen der Stadt Porta Westfalica:** https://www.portawestfalica.de/
+
 > Dies ist ein privates, nicht-kommerzielles Projekt. Es besteht keine Gewähr für Richtigkeit oder Vollständigkeit der Abfuhrtermine.
 
 ## Funktionen
