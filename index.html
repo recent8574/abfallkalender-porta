@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Abfallkalender – Porta Westfalica 2027</title>
-<meta name="description" content="Abfuhrtermine, Kalender und ICS-Export für deine Straße in Porta Westfalica.">
+<meta name="description" content="Abfuhrtermine und Hinweise zur Abfallabholung in Porta Westfalica 2027.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -478,6 +478,17 @@ Für diese Straße sind im Kalender keine Gelbe-Tonne-Termine hinterlegt. Bei Fr
 </p>
 
 </div>
+
+<section class="card" aria-labelledby="abfuhr-info">
+<h2 id="abfuhr-info" style="font-size:1.05rem;margin-bottom:.5rem;color:#2c5f2d">Informationen zur Abfuhr</h2>
+<p>Die Übersicht enthält die für 2027 hinterlegten Abfuhrtermine für Restmüll, Papier, Bio- und Saisonbioabfall, Gelbe Tonne, Schadstoffmobil und Windeltonne. Wähle die passenden Abfallarten aus, um die nächsten Termine als Liste oder Monatskalender zu sehen. Termine lassen sich außerdem drucken oder als ICS-Datei in eine Kalender-App übernehmen.</p>
+<p class="hinweis">Diese private Übersicht ersetzt nicht den offiziellen Kalender. Prüfe verbindliche Termine und Hinweise zur Bereitstellung direkt bei der Stadt Porta Westfalica.</p>
+<p style="margin-top:.7rem">
+  <a href="https://www.portawestfalica.de/" target="_blank" rel="noopener">Original-Abfallkalender und Abfallinformationen der Stadt Porta Westfalica</a>
+  · <a href="https://recent8574.github.io/abfallkalender-porta/" target="_blank" rel="noopener">Web-App öffnen</a>
+</p>
+<p class="hinweis">Bei Fragen zur Abholung: Baubetriebshof der Stadt, 0571 791-549.</p>
+</section>
 
 <footer>
   <p>Datenbasis: Stadt Porta Westfalica · lokal im Repository gespeichert</p>
@@ -1171,7 +1182,7 @@ async function ladeStrassen() {
                 : { id: String(e), name: String(e) })
             .sort((a, b) => a.name.localeCompare(b.name, "de"));
         suche.disabled = false;
-        suche.placeholder = "Straße eingeben, z. B. Auf dem Kampe";
+        suche.placeholder = "Straße eingeben oder auswählen";
     } catch (fehler) {
         suche.disabled = true;
         suche.placeholder = "Straßenliste nicht ladbar";
