@@ -3,83 +3,464 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Abfallkalender – Porta Westfalica</title>
+<title>Abfallkalender – Porta Westfalica 2027</title>
+<meta name="description" content="Abfuhrtermine, Kalender und ICS-Export für deine Straße in Porta Westfalica.">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
+
+/* ─── Barrierefreiheit: Fokus & Reduzierte Bewegung ─── */
+:focus-visible{outline:3px solid #2c5f2d;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}
+}
+
 body{font-family:system-ui,sans-serif;background:#f0f4f0;color:#333;line-height:1.6}
-.container{max-width:650px;margin:2rem auto;padding:0 1rem}
+.skip-link{position:absolute;top:-40px;left:0;background:#2c5f2d;color:#fff;padding:.5rem 1rem;z-index:2000;font-size:.9rem}
+.skip-link:focus{top:0}
+.container{max-width:700px;margin:2rem auto;padding:0 1rem}
 h1{font-size:1.4rem;color:#2c5f2d;margin-bottom:.3rem}
-.sub{color:#666;font-size:.85rem;margin-bottom:1.5rem}
+.sub{color:#555;font-size:.9rem;margin-bottom:1.5rem}
 .card{background:#fff;border-radius:12px;padding:1.5rem;margin-bottom:1rem;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+
+/* ─── Formularelemente ─── */
 label{display:block;font-weight:600;margin-bottom:.3rem;font-size:.9rem}
-select{width:100%;padding:.6rem;border:2px solid #e0e0e0;border-radius:8px;font-size:1rem;margin-bottom:1rem}
-select:focus{border-color:#4caf50;outline:none}
-.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.7rem 1.4rem;border:none;border-radius:8px;font-size:.95rem;font-weight:600;cursor:pointer;text-decoration:none;transition:all .2s}
-.btn-ics{background:#4caf50;color:#fff}
-.btn-ics:hover{background:#388e3c}
-table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:1rem}
-th,td{padding:.45rem;text-align:left;border-bottom:1px solid #eee}
+select{width:100%;padding:.6rem 2.5rem .6rem .8rem;border:2px solid #e0e0e0;border-radius:8px;font-size:1rem;cursor:pointer;transition:border-color .2s;appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23555' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center}
+select:hover{border-color:#999}
+select:focus{border-color:#2c5f2d;box-shadow:0 0 0 3px rgba(44,95,45,.15)}
+select:focus:not(:focus-visible){outline:none}
+select:focus-visible{outline:3px solid #2c5f2d;outline-offset:2px}
+select+select,select+.checks{margin-top:1rem}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:.4rem .8rem;margin-bottom:1rem}
+.checks label{display:flex;align-items:center;gap:.5rem;font-weight:400;font-size:.9rem;cursor:pointer;padding:.3rem .4rem;border-radius:4px}
+.checks label:hover{background:#f5f5f5}
+.checks input{width:auto;accent-color:#2c5f2d}
+
+/* ─── Buttons ─── */
+.btn-row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-bottom:1rem}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.7rem 1.2rem;border:none;border-radius:8px;font-size:.9rem;font-weight:600;cursor:pointer;transition:background .2s}
+.btn svg{width:18px;height:18px;flex-shrink:0}
+.btn-ics{background:#2e7d32;color:#fff}
+.btn-ics:hover{background:#1b5e20}
+.btn-pdf{background:#c62828;color:#fff}
+.btn-pdf:hover{background:#b71c1c}
+.btn-share{background:#1565c0;color:#fff}
+.btn-share:hover{background:#0d47a1}
+.btn-print{background:#333;color:#fff}
+.btn-print:hover{background:#111}
+.btn-close{background:#616161;color:#fff}
+.btn-close:hover{background:#424242}
+
+/* ─── Einstellungen ─── */
+.einstellungen{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;margin-bottom:1rem}
+.einstellungen label{margin:0;font-size:.9rem}
+.einstellungen select{width:auto;padding:.4rem 2.2rem .4rem .6rem;font-size:.9rem}
+
+/* ─── Banner: Nächste Abfuhr ─── */
+.naechste{background:#e8f5e9;border-left:4px solid #2e7d32;padding:.8rem 1rem;border-radius:6px;margin-bottom:1rem;font-size:.95rem;display:flex;align-items:center;gap:.6rem}
+.naechste strong{color:#1b5e20}
+.naechste svg{width:24px;height:28px;flex-shrink:0}
+.naechste .tage{display:inline-block;background:#2e7d32;color:#fff;font-size:.7rem;font-weight:700;padding:.15rem .5rem;border-radius:4px;margin-left:.3rem}
+
+/* ─── Tabs ─── */
+.tabs{display:flex;gap:0;margin-bottom:1rem;border-bottom:2px solid #e0e0e0}
+.tab{padding:.5rem 1rem;font-size:.9rem;font-weight:600;cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-2px;color:#666}
+.tab[aria-selected="true"]{border-bottom-color:#2e7d32;color:#2c5f2d}
+.tab:hover{color:#2c5f2d}
+.tab-content{display:none}
+.tab-content[aria-hidden="false"]{display:block}
+
+/* ─── Tabelle ─── */
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{padding:.5rem .4rem;text-align:left;border-bottom:1px solid #eee;vertical-align:middle}
 th{background:#f8f9fa}
+th[scope="col"]{font-size:.8rem}
+td.datum{white-space:nowrap;font-variant-numeric:tabular-nums;min-width:140px}
+.tonne{width:20px;height:24px;flex-shrink:0}
 .badge{display:inline-block;padding:.15rem .5rem;border-radius:4px;font-size:.75rem;font-weight:600}
-.b-rest{background:#ffebee;color:#c62828}.b-papier{background:#e3f2fd;color:#1565c0}
-.b-bio{background:#e8f5e9;color:#2e7d32}.b-gelb{background:#fff9c4;color:#f9a825}
-.b-schad{background:#f3e5f5;color:#7b1fa2}.b-windel{background:#e0f7fa;color:#00838f}
-.hinweis{color:#777;font-size:.85rem;margin-top:.8rem}
-.loading{color:#666;font-size:.9rem}
-footer{text-align:center;margin-top:2rem;font-size:.75rem;color:#999}
+.b-rest{background:#eceff1;color:#263238}
+.b-papier{background:#e3f2fd;color:#0d47a1}
+.b-bio{background:#efebe9;color:#3e2723}
+.b-saisonbio{background:#e8f5e9;color:#1b5e20}
+.b-gelb{background:#fff3cd;color:#5d4037}
+.b-schad{background:#f3e5f5;color:#4a148c}
+.b-windel{background:#e0f7fa;color:#006064}
+
+/* ─── Hinweise ─── */
+.hinweis{color:#555;font-size:.85rem;margin-top:.8rem}
+.hinweis-warnung{color:#7c2d12;font-size:.85rem;margin-top:.8rem;padding:.5rem .8rem;background:#fef3c7;border-radius:6px;border-left:4px solid #f59e0b}
+.termin-liste{max-height:400px;overflow-y:auto}
+footer{text-align:center;margin-top:2rem;font-size:.75rem;color:#666}
+
+/* ─── Kalender (Screen) ─── */
+.kalender{margin-top:1rem;display:grid;gap:1.5rem}
+.kalender .monat h3{font-size:1rem;margin-bottom:.5rem;color:#444}
+.kalender .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.kalender .grid .dow{font-size:.7rem;font-weight:700;color:#666;padding:.3rem 0}
+.kalender .grid .day{position:relative;padding:.4rem .2rem .6rem;font-size:.85rem;border-radius:6px}
+.kalender .grid .day.heute{background:#e3f2fd;font-weight:700}
+.kalender .grid .day .dots{display:flex;justify-content:center;gap:2px;position:absolute;bottom:3px;left:0;right:0}
+.kalender .grid .day .dot{width:7px;height:7px;border-radius:50%}
+.dot-90,.dot-93{background:#f57f17}
+.dot-91{background:#546e7a}
+.dot-92,.dot-95{background:#1565c0}
+.dot-96{background:#4e342e}
+.dot-97{background:#2e7d32}
+.dot-98{background:#7b1fa2}
+.dot-99{background:#00838f}
+
+/* ─── Druckvorschau (Modal) ─── */
+.vorschau-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:1000;overflow-y:auto;padding:1rem}
+.vorschau-overlay.active{display:block}
+.vorschau-inhalt{max-width:1100px;margin:0 auto;background:#fff;border-radius:8px;padding:1.5rem}
+.vorschau-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem}
+.vorschau-top .vorschau-btns{display:flex;gap:.5rem}
+.vorschau-top label{font-weight:600;font-size:.95rem;margin:0}
+.vorschau-top select{width:auto;padding:.5rem 2.5rem .5rem .8rem;font-size:.95rem;font-weight:600;border:2px solid #ccc}
+
+/* Vorschau-Rahmen (nur Screen) */
+#vorschau-content{
+  border:1px solid #ccc;border-radius:4px;background:#e8e8e8;padding:12px;
+  overflow-x:auto;
+}
+#vorschau-content .druck-blatt{
+  background:#fff;
+  /* A4 Querformat-Proportion ca. 297×210 → Breite begrenzt, Höhe folgt Inhalt */
+  width:100%;
+  max-width:1050px;
+  margin:0 auto;
+  padding:10mm 12mm;
+  box-shadow:0 2px 12px rgba(0,0,0,.15);
+  font-family:system-ui,sans-serif;
+  color:#000;
+  -webkit-print-color-adjust:exact;
+  print-color-adjust:exact;
+}
+
+.druck-kalender{display:none}
+
+/* ═══════════════════════════════════════════════════
+   GEMEINSAME LAYOUT-STYLES: Vorschau + Druck
+   (gleiche Optik in Modal und beim Ausdruck)
+   ═══════════════════════════════════════════════════ */
+
+/* Kopf */
+.druck-blatt .druck-kopf{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  margin-bottom:3.5mm;padding-bottom:2mm;
+  border-bottom:2.5px solid #1b5e20;
+}
+.druck-blatt .druck-kopf h2{
+  font-size:13pt;font-weight:700;color:#1b5e20;letter-spacing:.02em;margin:0;
+}
+.druck-blatt .druck-kopf .info{
+  font-size:8.5pt;color:#333;text-align:right;line-height:1.3;
+}
+.druck-blatt .druck-kopf .info strong{
+  display:block;font-size:9.5pt;color:#111;
+}
+
+/* Legende – kompakt, bleibt am Blattende */
+.druck-blatt .druck-legende{
+  display:flex;flex-wrap:wrap;gap:1.5mm 4mm;align-items:center;
+  margin-top:2.5mm;padding-top:1.5mm;
+  border-top:1px solid #bbb;font-size:7pt;color:#222;
+  page-break-inside:avoid;break-inside:avoid;
+}
+.druck-blatt .druck-legende .leg-item{
+  display:inline-flex;align-items:center;gap:1.2mm;white-space:nowrap;
+}
+.druck-blatt .druck-legende .leg-swatch{
+  display:inline-block;width:2.8mm;height:2.8mm;border-radius:50%;
+  border:0.4pt solid rgba(0,0,0,.25);flex-shrink:0;
+}
+
+/* ── Layout 1: Terminliste ── */
+.druck-blatt .dl-grid{
+  display:grid;grid-template-columns:1fr 1fr 1fr 1fr;
+  gap:2.5mm 3.5mm;align-content:start;
+}
+.druck-blatt .dl-monat{break-inside:avoid;page-break-inside:avoid}
+.druck-blatt .dl-monat h3{
+  font-size:8pt;font-weight:700;color:#fff;background:#1b5e20;
+  margin:0 0 1.2mm;padding:0.8mm 1.8mm;border-radius:1mm;letter-spacing:.03em;
+}
+.druck-blatt .dl-monat.empty h3{background:#9e9e9e}
+.druck-blatt .dl-zeile{
+  display:flex;align-items:center;gap:1.2mm;
+  padding:0.6mm 0.8mm;font-size:7pt;line-height:1.2;
+  border-bottom:0.4pt solid #e8e8e8;
+}
+.druck-blatt .dl-zeile:nth-child(even){background:#f7f7f7}
+.druck-blatt .dl-zeile .dl-tag{
+  font-variant-numeric:tabular-nums;font-weight:700;
+  min-width:6.5mm;color:#111;
+}
+.druck-blatt .dl-zeile .dl-wd{color:#666;min-width:5.5mm;font-size:6.5pt}
+.druck-blatt .dl-zeile .dl-dot{
+  width:2.2mm;height:2.2mm;border-radius:50%;flex-shrink:0;
+  border:0.3pt solid rgba(0,0,0,.2);
+}
+.druck-blatt .dl-zeile .dl-name{font-weight:600;color:#222}
+.druck-blatt .dl-leer{font-size:6.5pt;color:#888;padding:0.8mm;font-style:italic;margin:0}
+
+/* ── Layout 2: Jahresübersicht (kompakt für 1 Seite) ── */
+.druck-blatt .jr-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:2mm;align-content:start;
+}
+.druck-blatt .jr-monat{
+  border:1px solid #c8c8c8;border-radius:1.2mm;
+  padding:1mm;break-inside:avoid;page-break-inside:avoid;
+  background:#fff;
+}
+.druck-blatt .jr-monat h3{
+  font-size:7pt;font-weight:700;text-align:center;
+  margin:0 0 0.8mm;padding:0.5mm 0;
+  background:#e8f5e9;color:#1b5e20;border-radius:0.8mm;
+}
+.druck-blatt .jr-raster{
+  display:grid;grid-template-columns:repeat(7,1fr);
+  gap:0;text-align:center;
+}
+.druck-blatt .jr-raster .dow{
+  font-size:5pt;font-weight:700;color:#555;
+  padding:0.3mm 0;border-bottom:0.5pt solid #ccc;
+}
+.druck-blatt .jr-raster .tag{
+  position:relative;min-height:5.8mm;
+  padding:0.25mm 0 1.6mm;font-size:5.8pt;font-variant-numeric:tabular-nums;
+  border-bottom:0.3pt solid #eee;color:#222;line-height:1.1;
+}
+.druck-blatt .jr-raster .tag.leer{border-bottom-color:transparent;min-height:5.8mm}
+.druck-blatt .jr-raster .tag .marken{
+  display:flex;justify-content:center;flex-wrap:wrap;gap:0.3mm;
+  position:absolute;bottom:0.2mm;left:0;right:0;
+}
+.druck-blatt .jr-raster .tag .mark{
+  font-size:4pt;font-weight:800;line-height:1;
+  padding:0.1mm 0.5mm;border-radius:0.5mm;color:#fff;
+}
+
+/* ── Layout 3: Matrix ── */
+.druck-blatt .mx-wrap{width:100%}
+.druck-blatt .mx-tabelle{
+  width:100%;border-collapse:collapse;table-layout:fixed;
+  font-size:6.5pt;
+}
+.druck-blatt .mx-tabelle thead th{
+  background:#1b5e20;color:#fff;font-weight:700;
+  padding:1.2mm 0.8mm;text-align:center;font-size:6.5pt;
+  border:0.5pt solid #145218;
+}
+.druck-blatt .mx-tabelle thead th.mx-rowhead{
+  text-align:left;width:26mm;background:#145218;
+}
+.druck-blatt .mx-tabelle tbody th{
+  text-align:left;padding:1.2mm 1.5mm;font-weight:700;
+  border:0.5pt solid #ddd;background:#f5f5f5;color:#222;
+  vertical-align:middle;font-size:7pt;
+}
+.druck-blatt .mx-tabelle tbody th .mx-dot{
+  display:inline-block;width:2.5mm;height:2.5mm;border-radius:50%;
+  margin-right:1.2mm;vertical-align:middle;
+  border:0.3pt solid rgba(0,0,0,.2);
+}
+.druck-blatt .mx-tabelle td{
+  border:0.5pt solid #ddd;padding:1mm 0.8mm;vertical-align:top;
+  text-align:left;background:#fff;
+}
+.druck-blatt .mx-tabelle tbody tr:nth-child(even) td{background:#fafafa}
+.druck-blatt .mx-tabelle tbody tr:nth-child(even) th{background:#eeeeee}
+.druck-blatt .mx-tage{display:flex;flex-wrap:wrap;gap:0.6mm 1mm}
+.druck-blatt .mx-tage span{
+  font-variant-numeric:tabular-nums;font-weight:600;
+  font-size:6.5pt;color:#111;white-space:nowrap;
+}
+.druck-blatt .mx-leer{color:#bbb;text-align:center}
+
+/* ─── Druck-Media ─── */
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  body{background:#fff;color:#000;font-family:system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .container,.vorschau-overlay,.skip-link{display:none!important}
+  .druck-kalender{display:block!important}
+  .druck-kalender .druck-blatt{
+    width:100%;
+    max-width:none;
+    margin:0;
+    padding:0;
+    box-shadow:none;
+  }
+}
+
+@media(max-width:480px){
+  .checks{grid-template-columns:1fr}
+  .kalender .grid .day{padding:.3rem .1rem .5rem;font-size:.75rem}
+  .btn-row{flex-direction:column}
+  .btn{width:100%;justify-content:center}
+}
 </style>
 </head>
 <body>
-<div class="container">
+<a href="#inhalt" class="skip-link">Zum Inhalt springen</a>
+
+<div class="container" id="inhalt">
 <h1>♻️ Abfallkalender</h1>
-<p class="sub">Porta Westfalica 2027 · ICS-Export für deine Straße</p>
+<p class="sub">Porta Westfalica 2027 · Abfuhrtermine, Kalender &amp; ICS-Export</p>
 
 <div class="card">
 <label for="strasse">Straße wählen</label>
 <select id="strasse">
 <option value="">-- Lade Straßen… --</option>
 </select>
-<div id="results" style="display:none">
-<div class="loading" id="loading">Lade Termine…</div>
-<div id="liste"></div>
-<button class="btn btn-ics" id="btn-ics" style="display:none" onclick="downloadICS()">📅 ICS herunterladen</button>
+
+<fieldset style="border:none;padding:0;margin:0">
+<legend style="font-weight:600;font-size:.9rem;margin-bottom:.3rem;padding:0">Abfallarten</legend>
+<div class="checks" id="checks">
+<label for="cb-90"><input type="checkbox" id="cb-90" value="90" checked>
+<svg class="tonne" viewBox="0 0 20 24" fill="none" aria-hidden="true"><rect x="2" y="4" width="16" height="18" rx="2" fill="#f9a825"/><rect x="0" y="2" width="20" height="4" rx="1" fill="#f57f17"/><rect x="7" y="0" width="6" height="3" rx="1" fill="#f57f17"/></svg>
+Gelbe Tonne</label>
+<label for="cb-91"><input type="checkbox" id="cb-91" value="91" checked>
+<svg class="tonne" viewBox="0 0 20 24" fill="none" aria-hidden="true"><rect x="2" y="4" width="16" height="18" rx="2" fill="#78909c"/><rect x="0" y="2" width="20" height="4" rx="1" fill="#546e7a"/><rect x="7" y="0" width="6" height="3" rx="1" fill="#546e7a"/></svg>
+Restmüll</label>
+<label for="cb-92"><input type="checkbox" id="cb-92" value="92" checked>
+<svg class="tonne" viewBox="0 0 20 24" fill="none" aria-hidden="true"><rect x="2" y="4" width="16" height="18" rx="2" fill="#42a5f5"/><rect x="0" y="2" width="20" height="4" rx="1" fill="#1565c0"/><rect x="7" y="0" width="6" height="3" rx="1" fill="#1565c0"/></svg>
+Papier</label>
+<label for="cb-93"><input type="checkbox" id="cb-93" value="93" checked>
+<svg class="tonne" viewBox="0 0 20 24" fill="none" aria-hidden="true"><rect x="2" y="4" width="16" height="18" rx="2" fill="#f9a825"/><rect x="0" y="2" width="20" height="4" rx="1" fill="#f57f17"/><rect x="7" y="0" width="6" height="3" rx="1" fill="#f57f17"/><text x="10" y="17" text-anchor="middle" font-size="7" fill="#fff" font-weight="bold">L</text></svg>
+Gelbe Tonne 1100 L</label>
+<label for="cb-95"><input type="checkbox" id="cb-95" value="95" checked>
+<svg class="tonne" viewBox="0 0 20 24" fill="none" aria-hidden="true"><rect x="2" y="4" width="16" height="18" rx="2" fill="#42a5f5"/><rect x="0" y="2" width="20" height="4" rx="1" fill="#1565c0"/><rect x="7" y="0" width="6" height="3" rx="1" fill="#1565c0"/><text x="10" y="17" text-anchor="middle" font-size="7" fill="#fff" font-weight="bold">L</text></svg>
+Papiertonne 1100 L</label>
+<label for="cb-96"><input type="checkbox" id="cb-96" value="96" checked>
+<svg class="tonne" viewBox="0 0 20 24" fill="none" aria-hidden="true"><rect x="2" y="4" width="16" height="18" rx="2" fill="#6d4c41"/><rect x="0" y="2" width="20" height="4" rx="1" fill="#4e342e"/><rect x="7" y="0" width="6" height="3" rx="1" fill="#4e342e"/></svg>
+Bio</label>
+<label for="cb-97"><input type="checkbox" id="cb-97" value="97" checked>
+<svg class="tonne" viewBox="0 0 20 24" fill="none" aria-hidden="true"><rect x="2" y="4" width="16" height="18" rx="2" fill="#66bb6a"/><rect x="0" y="2" width="20" height="4" rx="1" fill="#2e7d32"/><rect x="7" y="0" width="6" height="3" rx="1" fill="#2e7d32"/></svg>
+Saisonbio</label>
+<label for="cb-98"><input type="checkbox" id="cb-98" value="98" checked>
+<svg class="tonne" viewBox="0 0 20 24" fill="none" aria-hidden="true"><rect x="2" y="4" width="16" height="18" rx="2" fill="#ab47bc"/><rect x="0" y="2" width="20" height="4" rx="1" fill="#7b1fa2"/><rect x="7" y="0" width="6" height="3" rx="1" fill="#7b1fa2"/></svg>
+Schadstoffmobil</label>
+<label for="cb-99"><input type="checkbox" id="cb-99" value="99" checked>
+<svg class="tonne" viewBox="0 0 20 24" fill="none" aria-hidden="true"><rect x="2" y="4" width="16" height="18" rx="2" fill="#26c6da"/><rect x="0" y="2" width="20" height="4" rx="1" fill="#00838f"/><rect x="7" y="0" width="6" height="3" rx="1" fill="#00838f"/></svg>
+Windel</label>
+</div>
+</fieldset>
+
+<div id="results" aria-live="polite" style="display:none">
+<div class="naechste" id="naechste" role="status" style="display:none"></div>
+
+<div class="tabs" role="tablist" aria-label="Ansicht wählen">
+<button class="tab" role="tab" id="tab-liste" aria-selected="true" aria-controls="panel-liste" tabindex="0">Liste</button>
+<button class="tab" role="tab" id="tab-kalender" aria-selected="false" aria-controls="panel-kalender" tabindex="-1">Kalender</button>
+</div>
+
+<div class="tab-content" id="panel-liste" role="tabpanel" aria-labelledby="tab-liste" aria-hidden="false">
+<div class="termin-liste" id="liste"></div>
+</div>
+<div class="tab-content" id="panel-kalender" role="tabpanel" aria-labelledby="tab-kalender" aria-hidden="true">
+<div class="kal-ansicht">
+<label for="kalansicht">Monate nebeneinander:</label>
+<select id="kalansicht">
+<option value="1">1</option>
+<option value="2" selected>2</option>
+<option value="3">3</option>
+</select>
+</div>
+<div class="kalender" id="kalender" role="region" aria-label="Monatskalender 2027"></div>
+</div>
+
+<p class="hinweis-warnung" id="hinweis-gelb" role="alert" style="display:none">
+⚠️ Für diese Straße liegen keine Gelbe-Tonne-Termine vor.
+Möglicherweise wird die Gelbe Tonne hier gemeinsam mit einer anderen
+Tonne abgeholt. Bitte beim Bauhof der Stadt erfragen.
+</p>
+
+<div class="einstellungen">
+<label for="erinnerung">Erinnerung:</label>
+<select id="erinnerung">
+<option value="16">16h vorher</option>
+<option value="24">24h vorher</option>
+<option value="48">48h vorher</option>
+<option value="0">Keine</option>
+</select>
+</div>
+
+<div class="btn-row">
+<button type="button" class="btn btn-ics" id="btn-ics" style="display:none" onclick="downloadICS()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+<span>ICS herunterladen</span></button>
+<button type="button" class="btn btn-pdf" id="btn-pdf" style="display:none" onclick="zeigeVorschau()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+<span>Kalender drucken</span></button>
+<button type="button" class="btn btn-share" id="btn-share" style="display:none" onclick="shareLink()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+<span>Link kopieren</span></button>
 </div>
 </div>
-<footer>Daten: Stadt Porta Westfalica · formcycle.owl-it.de</footer>
 </div>
+
+<!-- Druckvorschau Modal -->
+<div class="vorschau-overlay" id="vorschau" role="dialog" aria-modal="true" aria-labelledby="vorschau-titel" hidden>
+<div class="vorschau-inhalt">
+<h2 id="vorschau-titel" style="font-size:1.1rem;margin-bottom:1rem">Druckvorschau</h2>
+<div class="vorschau-top">
+<div style="display:flex;align-items:center;gap:.5rem">
+<label for="drucklayout">Drucklayout:</label>
+<select id="drucklayout" onchange="aktualisiereVorschau()">
+<option value="liste">Terminliste (4 Spalten)</option>
+<option value="jahres">Jahresübersicht (Monatsraster)</option>
+<option value="spalten">Matrix (Abfallart × Monat)</option>
+</select>
+</div>
+<div class="vorschau-btns">
+<button type="button" class="btn btn-close" onclick="schliesseVorschau()" aria-label="Vorschau schließen">✕ Schließen</button>
+<button type="button" class="btn btn-print" id="btn-print" onclick="druckeKalender()" aria-label="Kalender drucken">🖨 Drucken</button>
+</div>
+</div>
+<p id="vorschau-status" class="hinweis" role="status" aria-live="polite" style="display:none"></p>
+<div id="vorschau-content"></div>
+</div>
+</div>
+
+<footer>Datenquelle: Stadt Porta Westfalica · formcycle.owl-it.de</footer>
+</div>
+
+<div class="druck-kalender" id="druck-kalender" aria-hidden="true"></div>
 
 <script>
-// Leer lassen, solange ohne Worker gearbeitet wird; dann kommt die Antwort
-// aus dem lokalen Dump. Gesetzt wird hier später die workers.dev-Adresse.
-const WORKER = "";
-const DATA_URL = WORKER ? WORKER + "/termine" : "data/abfall_2027.json";
+const DATA_URL = "https://formcycle.owl-it.de/frontend-server/datenquellejson?mandantName=Stadt-Porta-Westfalica&name=Appointment2027_PDFERstellung_kompakt";
 const STRASSEN_URL = "data/streets.json";
 
-// IDs und Labels laut Formular 2898 (Checkbox-Gruppe selAbfall).
 const FRAKTIONEN = {
-    90: { name: "Gelbe Tonne", klasse: "b-gelb" },
-    91: { name: "Restmüll", klasse: "b-rest" },
-    92: { name: "Papier", klasse: "b-papier" },
-    93: { name: "Gelbe Tonne 1100 L", klasse: "b-gelb" },
-    95: { name: "Papiertonne 1100 L", klasse: "b-papier" },
-    96: { name: "Bio", klasse: "b-bio" },
-    97: { name: "Saison-Bio", klasse: "b-bio" },
-    98: { name: "Schadstoffmobil", klasse: "b-schad" },
-    99: { name: "Windel", klasse: "b-windel" }
+    "90": { name: "Gelbe Tonne", klasse: "b-gelb", farbe: "#f9a825", dunkel: "#e65100" },
+    "91": { name: "Restmüll", klasse: "b-rest", farbe: "#78909c", dunkel: "#37474f" },
+    "92": { name: "Papier", klasse: "b-papier", farbe: "#42a5f5", dunkel: "#0d47a1" },
+    "93": { name: "Gelbe Tonne 1100 L", klasse: "b-gelb", farbe: "#f9a825", dunkel: "#e65100" },
+    "95": { name: "Papiertonne 1100 L", klasse: "b-papier", farbe: "#42a5f5", dunkel: "#0d47a1" },
+    "96": { name: "Bio", klasse: "b-bio", farbe: "#6d4c41", dunkel: "#3e2723" },
+    "97": { name: "Saisonbio", klasse: "b-saisonbio", farbe: "#66bb6a", dunkel: "#1b5e20" },
+    "98": { name: "Schadstoffmobil", klasse: "b-schad", farbe: "#ab47bc", dunkel: "#4a148c" },
+    "99": { name: "Windel", klasse: "b-windel", farbe: "#26c6da", dunkel: "#006064" }
 };
 
-const BERLIN_TEILE = new Intl.DateTimeFormat("en-GB", {
+const LABELS = { "90":"G","93":"G","91":"R","92":"P","95":"P","96":"B","97":"S","98":"X","99":"W" };
+const MONATE = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+const DOW = ["Mo","Di","Mi","Do","Fr","Sa","So"];
+const DOW_KURZ = ["Mo","Di","Mi","Do","Fr","Sa","So"];
+
+const BERLIN_FMT = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/Berlin",
     year: "numeric", month: "2-digit", day: "2-digit"
 });
 
 let alleTermine = null;
+let aktuelleTermine = [];
+let aktuelleStrasse = "";
+let letzterFokus = null;
 
-// Millisekunden -> Datum in Europe/Berlin als JJJJMMTT.
-// Der Server legt lokale Mitternacht als UTC-Millisekunde ab; die Umrechnung
-// muss deshalb über die Zone laufen, nicht über getUTC* oder toISOString.
 function berlinYmd(ts) {
-    const teile = BERLIN_TEILE.formatToParts(new Date(Number(ts)));
+    const teile = BERLIN_FMT.formatToParts(new Date(Number(ts)));
     const hol = typ => teile.find(t => t.type === typ).value;
     return hol("year") + hol("month") + hol("day");
 }
@@ -91,34 +472,430 @@ function anzeigeDatum(ts) {
     });
 }
 
+function wochentagKurz(ymd) {
+    const d = new Date(Date.UTC(
+        Number(ymd.slice(0,4)), Number(ymd.slice(4,6))-1, Number(ymd.slice(6,8))
+    ));
+    const idx = (d.getUTCDay() + 6) % 7;
+    return DOW_KURZ[idx];
+}
+
 function folgetag(ymd) {
     const d = new Date(Date.UTC(
-        Number(ymd.slice(0, 4)), Number(ymd.slice(4, 6)) - 1, Number(ymd.slice(6, 8))
+        Number(ymd.slice(0,4)), Number(ymd.slice(4,6))-1, Number(ymd.slice(6,8))
     ));
-    d.setUTCDate(d.getUTCDate() + 1);
-    return d.toISOString().slice(0, 10).replace(/-/g, "");
+    d.setUTCDate(d.getUTCDate()+1);
+    return d.toISOString().slice(0,10).replace(/-/g,"");
 }
 
 function fraktion(id) {
-    return FRAKTIONEN[String(id)] || { name: "Abfallart " + id, klasse: "" };
+    return FRAKTIONEN[String(id)] || { name: "Abfallart "+id, klasse: "", farbe: "#999", dunkel: "#666" };
 }
 
-// RFC-5545-Faltung: 60 Zeichen, Folgezeilen mit einem Leerzeichen.
+function tonneSvg(farbe, dunkel, groesse) {
+    const s = groesse || 20;
+    return '<svg width="'+s+'" height="'+(s*1.2)+'" viewBox="0 0 20 24" fill="none" aria-hidden="true">'
+        + '<rect x="2" y="4" width="16" height="18" rx="2" fill="'+farbe+'"/>'
+        + '<rect x="0" y="2" width="20" height="4" rx="1" fill="'+dunkel+'"/>'
+        + '<rect x="7" y="0" width="6" height="3" rx="1" fill="'+dunkel+'"/>'
+        + '</svg>';
+}
+
 function falte(zeile) {
     let rest = zeile, aus = "";
-    while (rest.length > 60) {
-        aus += rest.slice(0, 60) + "\r\n ";
-        rest = rest.slice(60);
-    }
+    while (rest.length > 60) { aus += rest.slice(0,60)+"\r\n "; rest = rest.slice(60); }
     return aus + rest + "\r\n";
 }
 
-function esc(text) {
+function escIcs(text) {
     return String(text)
-        .replace(/\\/g, "\\\\")
-        .replace(/;/g, "\\;")
-        .replace(/,/g, "\\,")
-        .replace(/\n/g, "\\n");
+        .replace(/\\/g,"\\\\").replace(/;/g,"\\;")
+        .replace(/,/g,"\\,").replace(/\n/g,"\\n");
+}
+
+function escHtml(text) {
+    return String(text)
+        .replace(/&/g,"&amp;")
+        .replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;")
+        .replace(/"/g,"&quot;")
+        .replace(/'/g,"&#39;");
+}
+
+function gewaehlteAbfallarten() {
+    return [...document.querySelectorAll("#checks input:checked")].map(el => el.value);
+}
+
+function initTabs() {
+    const tabs = document.querySelectorAll('[role="tab"]');
+    tabs.forEach((tab, i) => {
+        tab.addEventListener("click", () => aktiviereTab(tab));
+        tab.addEventListener("keydown", e => {
+            let idx = -1;
+            if (e.key === "ArrowRight") idx = (i + 1) % tabs.length;
+            else if (e.key === "ArrowLeft") idx = (i - 1 + tabs.length) % tabs.length;
+            else if (e.key === "Home") idx = 0;
+            else if (e.key === "End") idx = tabs.length - 1;
+            if (idx >= 0) { e.preventDefault(); tabs[idx].focus(); aktiviereTab(tabs[idx]); }
+        });
+    });
+}
+
+function aktiviereTab(tab) {
+    document.querySelectorAll('[role="tab"]').forEach(t => {
+        t.setAttribute("aria-selected", "false");
+        t.setAttribute("tabindex", "-1");
+    });
+    document.querySelectorAll('[role="tabpanel"]').forEach(p => p.setAttribute("aria-hidden", "true"));
+    tab.setAttribute("aria-selected", "true");
+    tab.setAttribute("tabindex", "0");
+    document.getElementById(tab.getAttribute("aria-controls")).setAttribute("aria-hidden", "false");
+}
+
+function getFocusable(container) {
+    return [...container.querySelectorAll(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )].filter(el => el.offsetParent !== null || el === document.activeElement);
+}
+
+function trapFocus(e) {
+    if (e.key !== "Tab") return;
+    const overlay = document.getElementById("vorschau");
+    if (!overlay.classList.contains("active")) return;
+    const focusable = getFocusable(overlay);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (e.shiftKey) {
+        if (document.activeElement === first) { e.preventDefault(); last.focus(); }
+    } else {
+        if (document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+}
+
+function zeigeVorschau() {
+    if (!aktuelleTermine.length) {
+        alert("Keine Termine zum Drucken vorhanden. Bitte zuerst eine Straße wählen.");
+        return;
+    }
+    letzterFokus = document.activeElement;
+    aktualisiereVorschau();
+    const overlay = document.getElementById("vorschau");
+    overlay.hidden = false;
+    overlay.classList.add("active");
+    document.getElementById("inhalt").setAttribute("aria-hidden", "true");
+    document.getElementById("drucklayout").focus();
+    document.addEventListener("keydown", modalKeyHandler);
+}
+
+function schliesseVorschau() {
+    const overlay = document.getElementById("vorschau");
+    overlay.classList.remove("active");
+    overlay.hidden = true;
+    document.getElementById("inhalt").removeAttribute("aria-hidden");
+    document.removeEventListener("keydown", modalKeyHandler);
+    if (letzterFokus && typeof letzterFokus.focus === "function") letzterFokus.focus();
+}
+
+function modalKeyHandler(e) {
+    if (e.key === "Escape") { e.preventDefault(); schliesseVorschau(); return; }
+    trapFocus(e);
+}
+
+function aktualisiereVorschau() {
+    const status = document.getElementById("vorschau-status");
+    if (!aktuelleTermine.length) {
+        const msg = "Keine Termine zum Anzeigen.";
+        document.getElementById("vorschau-content").innerHTML = "<p class=\"hinweis\">" + escHtml(msg) + "</p>";
+        document.getElementById("druck-kalender").innerHTML = "";
+        status.style.display = "block";
+        status.textContent = msg;
+        return;
+    }
+    const html = renderDruck();
+    document.getElementById("vorschau-content").innerHTML = html;
+    document.getElementById("druck-kalender").innerHTML = html;
+    const layoutSelect = document.getElementById("drucklayout");
+    status.style.display = "block";
+    status.textContent = "Layout: " + layoutSelect.options[layoutSelect.selectedIndex].text + " · Vorschau entspricht dem Ausdruck";
+}
+
+function druckeKalender() {
+    if (!aktuelleTermine.length) {
+        alert("Keine Termine zum Drucken vorhanden.");
+        return;
+    }
+    const el = document.getElementById("druck-kalender");
+    if (!el.innerHTML.trim()) el.innerHTML = renderDruck();
+    window.print();
+}
+
+window.addEventListener("beforeprint", () => {
+    const el = document.getElementById("druck-kalender");
+    if (aktuelleTermine.length && !el.innerHTML.trim()) {
+        el.innerHTML = renderDruck();
+    }
+});
+
+function zeigeNaechste(termine) {
+    const heute = berlinYmd(Date.now());
+    const naechste = termine.find(t => t.tag >= heute);
+    const el = document.getElementById("naechste");
+    if (!naechste) { el.style.display = "none"; return; }
+    const f = fraktion(naechste.abfall);
+
+    const dHeute = new Date();
+    const dNaechste = new Date(
+        Number(naechste.tag.slice(0,4)),
+        Number(naechste.tag.slice(4,6))-1,
+        Number(naechste.tag.slice(6,8))
+    );
+    const tage = Math.round((dNaechste - dHeute) / 86400000);
+    let tageText = "";
+    if (tage === 0) tageText = "heute";
+    else if (tage === 1) tageText = "morgen";
+    else if (tage > 0) tageText = "in " + tage + " Tagen";
+
+    el.innerHTML = tonneSvg(f.farbe, f.dunkel, 24)
+        + '<span>Nächste Abfuhr: <strong>' + escHtml(anzeigeDatum(naechste.ts)) + '</strong>'
+        + (tageText ? ' <span class="tage">' + escHtml(tageText) + '</span>' : '')
+        + ' – ' + escHtml(f.name) + '</span>';
+    el.style.display = "flex";
+}
+
+function renderKalender(termine) {
+    const cal = document.getElementById("kalender");
+    const spalten = parseInt(document.getElementById("kalansicht").value) || 1;
+    cal.style.gridTemplateColumns = "repeat(" + spalten + ", 1fr)";
+    cal.innerHTML = "";
+
+    const monate = {};
+    termine.forEach(t => {
+        const m = t.tag.slice(4,6);
+        if (!monate[m]) monate[m] = [];
+        monate[m].push(t);
+    });
+    const heuteYmd = berlinYmd(Date.now());
+
+    for (let m = 1; m <= 12; m++) {
+        const mm = String(m).padStart(2,"0");
+        const terminMonat = monate[mm] || [];
+        if (!terminMonat.length) continue;
+
+        const div = document.createElement("div");
+        div.className = "monat";
+        const h3 = document.createElement("h3");
+        h3.textContent = MONATE[m-1] + " 2027";
+        div.appendChild(h3);
+
+        const grid = document.createElement("div");
+        grid.className = "grid";
+        grid.setAttribute("role", "grid");
+        grid.setAttribute("aria-label", MONATE[m-1] + " 2027");
+
+        const headerRow = document.createElement("div");
+        headerRow.setAttribute("role", "row");
+        headerRow.style.display = "contents";
+        DOW.forEach(d => {
+            const el = document.createElement("div");
+            el.className = "dow";
+            el.textContent = d;
+            el.setAttribute("role", "columnheader");
+            headerRow.appendChild(el);
+        });
+        grid.appendChild(headerRow);
+
+        const firstDay = new Date(2027, m-1, 1);
+        let offset = firstDay.getDay() - 1;
+        if (offset < 0) offset = 6;
+
+        let currentRow = document.createElement("div");
+        currentRow.setAttribute("role", "row");
+        currentRow.style.display = "contents";
+
+        for (let i = 0; i < offset; i++) {
+            const empty = document.createElement("div");
+            empty.setAttribute("role", "gridcell");
+            empty.setAttribute("aria-hidden", "true");
+            currentRow.appendChild(empty);
+        }
+
+        const daysInMonth = new Date(2027, m, 0).getDate();
+        for (let d = 1; d <= daysInMonth; d++) {
+            if ((offset + d - 1) % 7 === 0 && d > 1) {
+                grid.appendChild(currentRow);
+                currentRow = document.createElement("div");
+                currentRow.setAttribute("role", "row");
+                currentRow.style.display = "contents";
+            }
+            const ymd = "2027" + mm + String(d).padStart(2,"0");
+            const el = document.createElement("div");
+            el.className = "day" + (ymd === heuteYmd ? " heute" : "");
+            el.setAttribute("role", "gridcell");
+            el.textContent = d;
+            const tageTermine = terminMonat.filter(t => t.tag === ymd);
+            let label = d + ". " + MONATE[m-1];
+            if (tageTermine.length) {
+                label += ": " + tageTermine.map(t => fraktion(t.abfall).name).join(", ");
+            }
+            if (ymd === heuteYmd) label += " (heute)";
+            el.setAttribute("aria-label", label);
+
+            const dots = document.createElement("div");
+            dots.className = "dots";
+            dots.setAttribute("aria-hidden", "true");
+            tageTermine.forEach(t => {
+                const dot = document.createElement("span");
+                dot.className = "dot dot-" + t.abfall;
+                dots.appendChild(dot);
+            });
+            if (dots.children.length) el.appendChild(dots);
+            currentRow.appendChild(el);
+        }
+        grid.appendChild(currentRow);
+        div.appendChild(grid);
+        cal.appendChild(div);
+    }
+}
+
+function renderDruck() {
+    const layout = document.getElementById("drucklayout").value;
+    const gewaehlt = gewaehlteAbfallarten();
+
+    function kopfHtml() {
+        return '<div class="druck-kopf">'
+            + '<h2>Abfallkalender 2027</h2>'
+            + '<div class="info"><strong>' + escHtml(aktuelleStrasse) + '</strong>Porta Westfalica</div>'
+            + '</div>';
+    }
+
+    function legendeHtml() {
+        let h = '<div class="druck-legende" role="list" aria-label="Legende">';
+        gewaehlt.forEach(id => {
+            const f = fraktion(id);
+            const kurz = LABELS[String(id)] || "?";
+            h += '<span class="leg-item" role="listitem">'
+                + '<span class="leg-swatch" style="background:' + f.dunkel + '"></span>'
+                + '<strong>' + escHtml(kurz) + '</strong>&nbsp;' + escHtml(f.name)
+                + '</span>';
+        });
+        h += '</div>';
+        return h;
+    }
+
+    function layoutListe() {
+        let h = '<div class="druck-blatt">';
+        h += kopfHtml();
+        h += '<div class="dl-grid">';
+        for (let m = 1; m <= 12; m++) {
+            const mm = String(m).padStart(2, "0");
+            const tm = aktuelleTermine.filter(t => t.tag.slice(4, 6) === mm);
+            h += '<div class="dl-monat' + (tm.length ? "" : " empty") + '">';
+            h += '<h3>' + escHtml(MONATE[m - 1]) + '</h3>';
+            if (tm.length) {
+                tm.forEach(t => {
+                    const f = fraktion(t.abfall);
+                    const tagNr = Number(t.tag.slice(6, 8));
+                    h += '<div class="dl-zeile">'
+                        + '<span class="dl-tag">' + tagNr + '.</span>'
+                        + '<span class="dl-wd">' + escHtml(wochentagKurz(t.tag)) + '</span>'
+                        + '<span class="dl-dot" style="background:' + f.dunkel + '"></span>'
+                        + '<span class="dl-name">' + escHtml(f.name) + '</span>'
+                        + '</div>';
+                });
+            } else {
+                h += '<p class="dl-leer">—</p>';
+            }
+            h += '</div>';
+        }
+        h += '</div>';
+        h += legendeHtml();
+        h += '</div>';
+        return h;
+    }
+
+    function layoutJahres() {
+        let h = '<div class="druck-blatt">';
+        h += kopfHtml();
+        h += '<div class="jr-grid">';
+        for (let m = 1; m <= 12; m++) {
+            const mm = String(m).padStart(2, "0");
+            const tm = aktuelleTermine.filter(t => t.tag.slice(4, 6) === mm);
+            h += '<div class="jr-monat"><h3>' + escHtml(MONATE[m - 1]) + '</h3>';
+            h += '<div class="jr-raster">';
+            DOW.forEach(d => { h += '<div class="dow">' + escHtml(d) + '</div>'; });
+            const firstDay = new Date(2027, m - 1, 1);
+            let offset = firstDay.getDay() - 1;
+            if (offset < 0) offset = 6;
+            for (let i = 0; i < offset; i++) h += '<div class="tag leer"></div>';
+            const dim = new Date(2027, m, 0).getDate();
+            for (let d = 1; d <= dim; d++) {
+                const ymd = "2027" + mm + String(d).padStart(2, "0");
+                const tage = tm.filter(t => t.tag === ymd);
+                h += '<div class="tag">' + d;
+                if (tage.length) {
+                    h += '<div class="marken">';
+                    tage.forEach(t => {
+                        const f = fraktion(t.abfall);
+                        h += '<span class="mark" style="background:' + f.dunkel + '">'
+                            + escHtml(LABELS[String(t.abfall)] || "?")
+                            + '</span>';
+                    });
+                    h += '</div>';
+                }
+                h += '</div>';
+            }
+            h += '</div></div>';
+        }
+        h += '</div>';
+        h += legendeHtml();
+        h += '</div>';
+        return h;
+    }
+
+    function layoutSpalten() {
+        let h = '<div class="druck-blatt">';
+        h += kopfHtml();
+        h += '<div class="mx-wrap"><table class="mx-tabelle"><thead><tr>';
+        h += '<th scope="col" class="mx-rowhead">Abfallart</th>';
+        for (let m = 1; m <= 12; m++) {
+            h += '<th scope="col">' + escHtml(MONATE[m - 1].slice(0, 3)) + '</th>';
+        }
+        h += '</tr></thead><tbody>';
+
+        gewaehlt.forEach(id => {
+            const f = fraktion(id);
+            h += '<tr>';
+            h += '<th scope="row">'
+                + '<span class="mx-dot" style="background:' + f.dunkel + '"></span>'
+                + escHtml(f.name)
+                + '</th>';
+            for (let m = 1; m <= 12; m++) {
+                const mm = String(m).padStart(2, "0");
+                const tm = aktuelleTermine.filter(t => t.tag.slice(4, 6) === mm && String(t.abfall) === id);
+                if (tm.length) {
+                    h += '<td><div class="mx-tage">';
+                    tm.forEach(t => {
+                        const tag = Number(t.tag.slice(6, 8));
+                        h += '<span>' + tag + '.</span>';
+                    });
+                    h += '</div></td>';
+                } else {
+                    h += '<td class="mx-leer">·</td>';
+                }
+            }
+            h += '</tr>';
+        });
+
+        h += '</tbody></table></div>';
+        h += legendeHtml();
+        h += '</div>';
+        return h;
+    }
+
+    if (layout === "jahres") return layoutJahres();
+    if (layout === "spalten") return layoutSpalten();
+    return layoutListe();
 }
 
 async function ladeStrassen() {
@@ -127,8 +904,8 @@ async function ladeStrassen() {
         const roh = await (await fetch(STRASSEN_URL)).json();
         const liste = Array.isArray(roh) ? roh : (roh.streets || []);
         wahl.innerHTML = '<option value="">-- Straße wählen --</option>';
-        liste.forEach((eintrag, index) => {
-            const id = typeof eintrag === "object" ? eintrag.id : index + 1;
+        liste.forEach(eintrag => {
+            const id = typeof eintrag === "object" ? eintrag.id : eintrag;
             const name = typeof eintrag === "object" ? eintrag.name : eintrag;
             const opt = document.createElement("option");
             opt.value = String(id);
@@ -152,70 +929,92 @@ async function ladeTermine() {
 
 async function zeigeTermine() {
     const id = document.getElementById("strasse").value;
+    const gewaehlt = gewaehlteAbfallarten();
     const results = document.getElementById("results");
-    const loading = document.getElementById("loading");
     const liste = document.getElementById("liste");
     const btn = document.getElementById("btn-ics");
+    const btnPdf = document.getElementById("btn-pdf");
+    const btnShare = document.getElementById("btn-share");
+    const hinweisGelb = document.getElementById("hinweis-gelb");
+    const naechste = document.getElementById("naechste");
 
-    if (!id) { results.style.display = "none"; return; }
+    if (!id) {
+        results.style.display = "none";
+        return;
+    }
 
     results.style.display = "block";
-    loading.style.display = "block";
     btn.style.display = "none";
-    liste.innerHTML = "";
+    btnPdf.style.display = "none";
+    btnShare.style.display = "none";
+    hinweisGelb.style.display = "none";
+    naechste.style.display = "none";
+    liste.innerHTML = '<p role="status">Lade Termine…</p>';
+    document.getElementById("kalender").innerHTML = "";
 
     let termine;
     try {
         const daten = await ladeTermine();
-        // Datensätze sind [strasse, abfall, ts] mit Zahlen - deshalb String-Vergleich.
-        termine = daten
-            .filter(r => String(r[0]) === id)
+        const strassenDaten = daten.filter(r => String(r[0]) === id);
+        const hatGelb = strassenDaten.some(r => String(r[1]) === "90" || String(r[1]) === "93");
+        if (!hatGelb) hinweisGelb.style.display = "block";
+        termine = strassenDaten
+            .filter(r => gewaehlt.includes(String(r[1])))
             .map(r => ({ tag: berlinYmd(r[2]), abfall: r[1], ts: r[2] }))
             .filter((t, i, alle) =>
                 alle.findIndex(x => x.tag === t.tag && x.abfall === t.abfall) === i)
             .sort((a, b) => a.tag.localeCompare(b.tag));
     } catch (fehler) {
-        loading.style.display = "none";
-        liste.innerHTML = '<p class="hinweis">Termine nicht ladbar: ' +
-            esc(fehler.message) + "</p>";
+        liste.innerHTML = '<p class="hinweis" role="alert">Termine nicht ladbar: ' + escHtml(fehler.message) + "</p>";
         return;
     }
-
-    loading.style.display = "none";
 
     if (!termine.length) {
-        liste.innerHTML = '<p class="hinweis">Für diese Straße liegen noch keine ' +
-            "Termine vor. Der mitgelieferte Datenstand deckt die Straßen 1–346 " +
-            "und ausschließlich die Gelbe Tonne ab.</p>";
+        liste.innerHTML = '<p class="hinweis">Keine Termine für die gewählten Abfallarten.</p>';
+        aktuelleTermine = [];
         return;
     }
 
-    let html = "<table><tr><th>Datum</th><th>Abfallart</th></tr>";
+    aktuelleTermine = termine;
+    aktuelleStrasse = document.getElementById("strasse").options[document.getElementById("strasse").selectedIndex].textContent;
+
+    zeigeNaechste(termine);
+
+    let html = '<table><thead><tr><th scope="col">Datum</th><th scope="col">Abfallart</th></tr></thead><tbody>';
     for (const t of termine) {
         const f = fraktion(t.abfall);
-        html += "<tr><td>" + anzeigeDatum(t.ts) + "</td><td>" +
-            '<span class="badge ' + f.klasse + '">' + esc(f.name) +
-            "</span></td></tr>";
+        html += "<tr><td class='datum'>" + escHtml(anzeigeDatum(t.ts)) + "</td><td>" +
+            tonneSvg(f.farbe, f.dunkel, 18) +
+            '<span class="badge ' + f.klasse + '">' + escHtml(f.name) + "</span></td></tr>";
     }
-    liste.innerHTML = html + "</table>";
+    html += "</tbody></table>";
+    liste.innerHTML = html;
+
+    renderKalender(termine);
+
     btn.style.display = "inline-flex";
+    btnPdf.style.display = "inline-flex";
+    btnShare.style.display = "inline-flex";
 }
 
 function downloadICS() {
     const id = document.getElementById("strasse").value;
+    const gewaehlt = gewaehlteAbfallarten();
     const wahl = document.getElementById("strasse");
     const strasse = wahl.options[wahl.selectedIndex].textContent;
-    const daten = (alleTermine || []).filter(r => String(r[0]) === id);
+    const erinnerung = document.getElementById("erinnerung").value;
+    const daten = (alleTermine || [])
+        .filter(r => String(r[0]) === id)
+        .filter(r => gewaehlt.includes(String(r[1])));
 
-    const jetzt = new Date().toISOString()
-        .replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    const jetzt = new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
 
     let ics = "BEGIN:VCALENDAR\r\n"
         + "VERSION:2.0\r\n"
         + "PRODID:-//Porta Westfalica//Abfallkalender 2027//DE\r\n"
         + "CALSCALE:GREGORIAN\r\n"
         + "METHOD:PUBLISH\r\n"
-        + falte("X-WR-CALNAME:Abfuhrtermine " + esc(strasse) + " 2027");
+        + falte("X-WR-CALNAME:Abfuhrtermine " + escIcs(strasse) + " 2027");
 
     const gesehen = new Set();
     for (const r of daten) {
@@ -225,19 +1024,24 @@ function downloadICS() {
         gesehen.add(schluessel);
 
         const f = fraktion(r[1]);
+        let alarm = "";
+        if (erinnerung !== "0") {
+            alarm = "BEGIN:VALARM\r\n"
+                + "ACTION:DISPLAY\r\n"
+                + falte("DESCRIPTION:" + escIcs(f.name + " wird abgeholt"))
+                + "TRIGGER:-PT" + erinnerung + "H\r\n"
+                + "END:VALARM\r\n";
+        }
+
         ics += "BEGIN:VEVENT\r\n"
             + falte("UID:abfall-" + id + "-" + r[1] + "-" + ymd + "@porta-westfalica")
             + falte("DTSTAMP:" + jetzt)
             + falte("DTSTART;VALUE=DATE:" + ymd)
             + falte("DTEND;VALUE=DATE:" + folgetag(ymd))
-            + falte("SUMMARY:" + esc("Abfuhr: " + f.name))
-            + falte("DESCRIPTION:" + esc("Straße: " + strasse + "\nAbfallart: " + f.name))
+            + falte("SUMMARY:" + escIcs("Abfuhr: " + f.name))
+            + falte("DESCRIPTION:" + escIcs("Straße: " + strasse + "\nAbfallart: " + f.name))
             + "TRANSP:TRANSPARENT\r\n"
-            + "BEGIN:VALARM\r\n"
-            + "ACTION:DISPLAY\r\n"
-            + falte("DESCRIPTION:" + esc(f.name + " wird abgeholt"))
-            + "TRIGGER:-PT16H\r\n"
-            + "END:VALARM\r\n"
+            + alarm
             + "END:VEVENT\r\n";
     }
 
@@ -247,13 +1051,60 @@ function downloadICS() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "abfall_" + id + "_" + strasse.replace(/[^a-zA-Z0-9]/g, "_") + "_2027.ics";
+    a.download = "abfall_" + id + "_" + strasse.replace(/[^a-zA-Z0-9]/g,"_") + "_2027.ics";
     a.click();
     URL.revokeObjectURL(url);
 }
 
+function shareLink() {
+    const id = document.getElementById("strasse").value;
+    const abfall = gewaehlteAbfallarten().join(",");
+    const url = location.origin + location.pathname + "?s=" + encodeURIComponent(id) + "&a=" + encodeURIComponent(abfall);
+    const btn = document.getElementById("btn-share");
+    const announce = (msg) => {
+        const old = btn.innerHTML;
+        btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>' + escHtml(msg) + '</span>';
+        btn.setAttribute("aria-live", "polite");
+        setTimeout(() => {
+            btn.innerHTML = old;
+            btn.removeAttribute("aria-live");
+        }, 2000);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => announce("Kopiert!")).catch(() => {
+            prompt("Link kopieren:", url);
+        });
+    } else {
+        prompt("Link kopieren:", url);
+    }
+}
+
+function ladeUrlParams() {
+    const p = new URLSearchParams(location.search);
+    const s = p.get("s"), a = p.get("a");
+    return { s: s || "", a: a ? a.split(",") : null };
+}
+
 document.getElementById("strasse").addEventListener("change", zeigeTermine);
-ladeStrassen();
+document.getElementById("checks").addEventListener("change", zeigeTermine);
+document.getElementById("kalansicht").addEventListener("change", () => {
+    if (aktuelleTermine.length) renderKalender(aktuelleTermine);
+});
+
+initTabs();
+
+ladeStrassen().then(() => {
+    const params = ladeUrlParams();
+    if (params.s) {
+        document.getElementById("strasse").value = params.s;
+        if (params.a) {
+            document.querySelectorAll("#checks input").forEach(cb => {
+                cb.checked = params.a.includes(cb.value);
+            });
+        }
+        zeigeTermine();
+    }
+});
 </script>
 </body>
 </html>
