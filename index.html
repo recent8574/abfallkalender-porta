@@ -395,15 +395,16 @@ footer{text-align:center;margin-top:2rem;font-size:.75rem;color:#666}
 <div class="container" id="inhalt">
 <h1><span class="marke" aria-hidden="true">♻️</span>Abfallkalender</h1>
 <p class="sub">Porta Westfalica 2027 · Abfuhrtermine, Kalender &amp; ICS-Export</p>
+<div class="naechste" id="naechste" role="status" style="display:none"></div>
 
 <div class="card">
-<label for="strasse-suche">Straße suchen oder wählen</label>
+<label for="strasse-suche">Straße eingeben</label>
 <div class="combo">
 <input type="text" id="strasse-suche" class="combo-input"
        role="combobox" aria-expanded="false" aria-controls="strassen-liste"
        aria-autocomplete="list" aria-describedby="strasse-hilfe"
        autocomplete="off" autocapitalize="off" spellcheck="false"
-       placeholder="Lade Straßen…" disabled>
+       placeholder="Lade Straßenliste…" disabled>
 <ul id="strassen-liste" class="strassen-liste" role="listbox" aria-label="Passende Straßen" hidden></ul>
 </div>
 <p id="strasse-hilfe" class="hilfe">Tippen zum Filtern. Pfeiltasten wählen, Enter übernimmt, Escape schließt.</p>
@@ -444,8 +445,6 @@ Windel</label>
 </div>
 
 <div id="results" aria-live="polite" style="display:none">
-<div class="naechste" id="naechste" role="status" style="display:none"></div>
-
 <div class="einstellungen">
 <label for="erinnerung">Erinnerung:</label>
 <select id="erinnerung">
@@ -1199,7 +1198,7 @@ async function ladeStrassen() {
                 : { id: String(e), name: String(e) })
             .sort((a, b) => a.name.localeCompare(b.name, "de"));
         suche.disabled = false;
-        suche.placeholder = "Straße eingeben oder auswählen";
+        suche.placeholder = "Straße eingeben";
     } catch (fehler) {
         suche.disabled = true;
         suche.placeholder = "Straßenliste nicht ladbar";
@@ -1228,6 +1227,7 @@ async function zeigeTermine() {
 
     if (!id) {
         results.style.display = "none";
+        document.getElementById("naechste").style.display = "none";
         return;
     }
 
