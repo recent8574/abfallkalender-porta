@@ -88,6 +88,18 @@ select:focus-visible{outline:3px solid #2c5f2d;outline-offset:2px}
 .naechste strong{color:#1b5e20}
 .naechste svg{width:24px;height:28px;flex-shrink:0}
 .naechste .tage{display:inline-block;background:#2e7d32;color:#fff;font-size:.7rem;font-weight:700;padding:.15rem .5rem;border-radius:4px;margin-left:.3rem}
+.woche{border:1px solid #dfe7df;border-radius:8px;padding:.7rem .8rem;margin-bottom:1rem;background:#fff}
+.woche h2{font-size:.95rem;color:#2c5f2d;margin-bottom:.45rem}
+.woche-liste{display:grid;gap:.35rem}
+.woche-zeile{display:flex;align-items:center;gap:.5rem;font-size:.85rem;padding:.25rem 0}
+.woche-zeile .woche-datum{min-width:92px;font-weight:600;color:#444}
+.woche-zeile .badge{white-space:nowrap}
+.offizielle-hinweise{border-top:1px solid #e0e7e0;padding-top:.8rem;margin-top:.8rem}
+.offizielle-hinweise h2{font-size:.95rem;color:#2c5f2d;margin-bottom:.45rem}
+.offizielle-hinweise details{border:1px solid #dfe7df;border-radius:8px;margin-top:.45rem;background:#f8fbf8}
+.offizielle-hinweise summary{min-height:44px;padding:.7rem .8rem;font-size:.88rem;font-weight:600;cursor:pointer;color:#1b5e20}
+.offizielle-hinweise details p{padding:0 .8rem .8rem;font-size:.85rem;color:#555}
+.offizielle-hinweise details a{color:#1b5e20;font-weight:600}
 
 /* ─── Tabs ─── */
 .tabs{display:flex;gap:0;margin-bottom:1rem;border-bottom:2px solid #e0e0e0}
@@ -374,6 +386,8 @@ footer{text-align:center;margin-top:2rem;font-size:.75rem;color:#666}
   .vorschau-top .vorschau-btns .btn{flex:1}
   .service-links{gap:.4rem}
   .service-links a{font-size:.82rem}
+  .woche-zeile{flex-wrap:wrap;gap:.35rem}
+  .woche-zeile .woche-datum{min-width:84px}
   #vorschau-content{padding:6px}
   #vorschau-content .druck-blatt{min-width:720px;padding:6mm}
 
@@ -445,6 +459,10 @@ Windel</label>
 </div>
 
 <div id="results" aria-live="polite" style="display:none">
+<section class="woche" id="woche" aria-labelledby="woche-titel" style="display:none">
+<h2 id="woche-titel">Abfuhr in den nächsten 7 Tagen</h2>
+<div class="woche-liste" id="woche-liste"></div>
+</section>
 <div class="einstellungen">
 <label for="erinnerung">Erinnerung:</label>
 <select id="erinnerung">
@@ -503,6 +521,33 @@ Für diese Straße sind im Kalender keine Gelbe-Tonne-Termine hinterlegt. Bei Fr
   <a href="https://www.portawestfalica.de/service/app/" target="_blank" rel="noopener">App der Stadt Porta Westfalica</a>
   <a href="https://formcycle.owl-it.de/frontend-server/form/provide/2898/" target="_blank" rel="noopener">Abfallformular der Stadt</a>
 </nav>
+<div class="offizielle-hinweise">
+<h2>Offizielle Hinweise</h2>
+<details>
+<summary>Wo finde ich den verbindlichen Abfuhrplan?</summary>
+<p>Der <a href="https://www.portawestfalica.de/aktuelles/news/2026/abfallkalender/" target="_blank" rel="noopener">offizielle Abfallkalender der Stadt</a> ist die maßgebliche Quelle. Die Abfuhrtermine sind laut Stadt bis Ende 2027 hinterlegt. Diese Übersicht verwendet 2027er Daten aus diesem Repository.</p>
+</details>
+<details>
+<summary>Welche Vorteile bietet die neue App?</summary>
+<p>Die <a href="https://www.portawestfalica.de/service/app/" target="_blank" rel="noopener">Porta Westfalica App</a> bietet für mehrere Adressen individuelle Erinnerungen und die Auswahl einzelner Abfallarten. Erinnerungen sind laut Stadt am Vortag möglich. Kurzfristige Ausfälle oder Verschiebungen können ebenfalls als Push-Nachricht gemeldet werden. Bestehende Abfallnavi-Abonnements werden nicht übernommen.</p>
+</details>
+<details>
+<summary>Wann endet das bisherige Abfallnavi?</summary>
+<p>Das bisherige Abfallnavi wird laut Stadt zum 1. Januar 2027 eingestellt. Wer weiterhin Erinnerungen erhalten möchte, muss den neuen Abfallkalender in der Porta Westfalica App selbst einrichten.</p>
+</details>
+<details>
+<summary>Wo gibt es gedruckte Abfallkalender?</summary>
+<p>Gedruckte Kalender sollen laut Stadt in allen Standorten der Stadtverwaltung, bei Portaner Filialen der Sparkasse Bad Oeynhausen – Porta Westfalica, bei den Volksbanken, im Tante Emma Laden, Twellsiekstraße 2 in Holtrup, im Dorfladen Laurentiusstraße 6 in Nammen, im Lottoladen Gärtner, Portastraße 62 in Barkhausen und bei der Waage des Abfallunternehmens PreZero erhältlich sein.</p>
+</details>
+<details>
+<summary>Wer hilft bei Sperrmüll oder Abfallfragen?</summary>
+<p>Das <a href="https://formcycle.owl-it.de/frontend-server/form/provide/2898/" target="_blank" rel="noopener">offizielle Abfallformular der Stadt</a> führt zu Terminen und Anfragen rund um Abfälle. Telefonische Rückfragen: Baubetriebshof der Stadt, 0571 791-549.</p>
+</details>
+<details>
+<summary>Öffnungszeiten der Stadtverwaltung</summary>
+<p>Rathaus I, Kempstraße 1, 32457 Porta Westfalica. Montag 08:30–12:30 und 14:00–16:00 Uhr, Dienstag 08:30–12:30 und 14:00–16:00 Uhr, Mittwoch geschlossen, Donnerstag 08:30–12:30 und 14:00–17:00 Uhr, Freitag 08:30–13:00 Uhr. Zentrale: 0571 791-0, E-Mail: <a href="mailto:info@portawestfalica.de">info@portawestfalica.de</a>.</p>
+</details>
+</div>
 <p class="hinweis">Bei Fragen zur Abholung: Baubetriebshof der Stadt, 0571 791-549.</p>
 </section>
 
@@ -932,6 +977,36 @@ function zeigeNaechste(termine) {
     el.style.display = "flex";
 }
 
+function zeigeNaechsteWoche(termine) {
+    const bereich = document.getElementById("woche");
+    const liste = document.getElementById("woche-liste");
+    const heuteYmd = berlinYmd(Date.now());
+    const heuteTag = ymdZuTag(heuteYmd);
+    const kommende = termine.filter(t => {
+        const differenz = ymdZuTag(t.tag) - heuteTag;
+        return differenz >= 0 && differenz <= 7;
+    });
+
+    if (!kommende.length) {
+        bereich.style.display = "none";
+        liste.innerHTML = "";
+        return;
+    }
+
+    liste.innerHTML = kommende.map(t => {
+        const f = fraktion(t.abfall);
+        const differenz = ymdZuTag(t.tag) - heuteTag;
+        const relativ = differenz === 0 ? "Heute" : differenz === 1 ? "Morgen" : "In " + differenz + " Tagen";
+        return '<div class="woche-zeile">'
+            + tonneSvg(f.farbe, f.dunkel, 18)
+            + '<span class="woche-datum">' + escHtml(anzeigeDatum(t.ts)) + '</span>'
+            + '<span class="badge ' + f.klasse + '">' + escHtml(f.name) + '</span>'
+            + '<span class="tage">' + escHtml(relativ) + '</span>'
+            + '</div>';
+    }).join("");
+    bereich.style.display = "block";
+}
+
 function renderKalender(termine) {
     const cal = document.getElementById("kalender");
     const spalten = parseInt(document.getElementById("kalansicht").value) || 1;
@@ -1228,6 +1303,7 @@ async function zeigeTermine() {
     if (!id) {
         results.style.display = "none";
         document.getElementById("naechste").style.display = "none";
+        document.getElementById("woche").style.display = "none";
         return;
     }
 
@@ -1261,6 +1337,7 @@ async function zeigeTermine() {
     if (!termine.length) {
         liste.innerHTML = '<p class="hinweis">Keine Termine für die gewählten Abfallarten.</p>';
         aktuelleTermine = [];
+        document.getElementById("woche").style.display = "none";
         return;
     }
 
@@ -1268,6 +1345,7 @@ async function zeigeTermine() {
     aktuelleStrasse = aktuellerStrassenName();
 
     zeigeNaechste(termine);
+    zeigeNaechsteWoche(termine);
 
     let html = '<table><thead><tr><th scope="col">Datum</th><th scope="col">Abfallart</th></tr></thead><tbody>';
     for (const t of termine) {
