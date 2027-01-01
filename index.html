@@ -401,15 +401,135 @@ footer{text-align:center;margin-top:2rem;font-size:.75rem;color:#666}
   .btn-row{grid-template-columns:1fr}
   .btn-share{grid-column:auto}
 }
+
+/* ─── Eigenständiges Erscheinungsbild ─── */
+:root{
+  color-scheme:light;
+  --wald:#173d32;
+  --wald-dunkel:#102d26;
+  --blatt:#d9edbd;
+  --papier:#f4f3ec;
+  --tinte:#23342e;
+  --gedaempft:#617069;
+  --linie:#e3e7df;
+}
+body{background:var(--papier);color:var(--tinte);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.container{max-width:1040px;margin:2rem auto 3rem}
+.hero{
+  position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;justify-content:space-between;gap:2rem;
+  min-height:270px;padding:2.5rem 3rem;margin-bottom:1.2rem;border-radius:22px;
+  color:#fff;background:
+    radial-gradient(ellipse at 86% 20%,rgba(217,237,189,.16),transparent 30%),
+    radial-gradient(ellipse at 95% 105%,rgba(86,137,94,.42),transparent 38%),
+    linear-gradient(125deg,var(--wald-dunkel),var(--wald) 68%,#285743);
+  box-shadow:0 18px 45px rgba(27,59,46,.16)
+}
+.hero::before,.hero::after{content:"";position:absolute;z-index:-1;pointer-events:none;border:1px solid rgba(217,237,189,.15);border-radius:50%}
+.hero::before{width:410px;height:410px;right:-110px;top:-210px;box-shadow:0 0 0 24px rgba(217,237,189,.035),0 0 0 50px rgba(217,237,189,.025)}
+.hero::after{width:290px;height:290px;right:80px;bottom:-255px;box-shadow:0 0 0 22px rgba(217,237,189,.035)}
+.hero-copy{max-width:680px}
+.hero-kicker{display:flex;align-items:center;gap:.55rem;margin-bottom:1rem;color:#d9edbd;font-size:.75rem;font-weight:750;letter-spacing:.13em;text-transform:uppercase}
+.hero-kicker::before{content:"";width:22px;height:2px;background:#d9edbd}
+.hero h1{margin:0;color:#fff;font-size:clamp(2.4rem,5vw,4rem);font-weight:680;line-height:1.02;letter-spacing:-.055em}
+.hero h1 em{color:#d9edbd;font-style:normal}
+.hero-sub{max-width:490px;margin-top:1rem;color:rgba(255,255,255,.8);font-size:1rem;line-height:1.6}
+.hero-stamp{flex:0 0 auto;align-self:flex-start;display:grid;place-items:center;width:108px;height:108px;border:1px solid rgba(255,255,255,.28);border-radius:50%;color:#e4efce;text-align:center;transform:rotate(8deg)}
+.hero-stamp strong{display:block;font-size:1.5rem;line-height:1.1;letter-spacing:-.04em}
+.hero-stamp span{display:block;margin-top:.25rem;font-size:.58rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.source-note{display:flex;align-items:flex-start;gap:.7rem;margin:0 0 1.2rem;padding:.9rem 1rem;border:1px solid #e5e3d8;border-radius:12px;background:rgba(255,255,255,.58);color:var(--gedaempft);font-size:.84rem;line-height:1.55}
+.source-note::before{content:"i";display:grid;flex:0 0 21px;place-items:center;width:21px;height:21px;margin-top:.05rem;border-radius:50%;background:#e8eddf;color:var(--wald);font-size:.75rem;font-weight:800}
+.source-note > span{flex:1}
+.source-note a{color:var(--wald);font-weight:700;text-decoration-thickness:1px;text-underline-offset:2px}
+.naechste{padding:1rem 1.15rem;border:1px solid #cfe0bf;border-left:4px solid #83a95d;border-radius:12px;background:#edf4e5;color:var(--wald);box-shadow:0 6px 16px rgba(36,65,41,.05)}
+.naechste strong{color:var(--wald-dunkel)}
+.naechste .tage{background:var(--wald);border-radius:20px;padding:.2rem .6rem;font-size:.72rem}
+.card{padding:1.6rem;border:1px solid rgba(32,57,43,.07);border-radius:16px;box-shadow:0 10px 28px rgba(34,52,40,.07)}
+.card > label{margin-bottom:.55rem;color:var(--wald);font-size:1.06rem;font-weight:750;letter-spacing:-.015em}
+.combo-input{min-height:54px;padding:.75rem 1rem;border:1.5px solid #d6ddd4;border-radius:10px;font-size:1rem}
+.combo-input:focus{border-color:#6b9561;box-shadow:0 0 0 4px rgba(107,149,97,.14)}
+.strassen-liste{border-color:#6b9561;border-radius:10px}
+.hilfe{color:var(--gedaempft)}
+.card fieldset{margin-top:1.25rem!important}
+.card legend{margin-bottom:.55rem!important;color:var(--wald)}
+.checks{grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem .5rem;margin:0}
+.checks label{padding:.5rem .65rem;border:1px solid var(--linie);border-radius:9px;background:#fbfcf9;color:#34443c;font-size:.86rem;transition:background .18s,border-color .18s,transform .18s}
+.checks label:hover{border-color:#bdcdb4;background:#f2f6ec;transform:translateY(-1px)}
+.checks input{accent-color:var(--wald)}
+#results{margin-top:1rem}
+.woche{padding:1rem 1.1rem;border:1px solid #e5e7db;border-radius:13px;background:#fff}
+.woche h2,.offizielle-hinweise h2{color:var(--wald)}
+.woche-zeile{padding:.45rem 0;border-bottom:1px solid #f0f1ec}
+.woche-zeile:last-child{border-bottom:0}
+.woche-zeile .tage{margin-left:auto;color:var(--wald);font-size:.76rem;font-weight:700}
+.einstellungen{gap:.8rem;margin:1.2rem 0 .8rem}
+.einstellungen label{color:var(--gedaempft)}
+.einstellungen select,.kal-ansicht select{border:1px solid #d6ddd4;border-radius:9px}
+.btn{border-radius:9px;transition:transform .16s,background .16s,box-shadow .16s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(0,0,0,.12)}
+.btn-ics{background:var(--wald)}
+.btn-ics:hover{background:#245541}
+.btn-pdf{background:#a94235}
+.btn-share{background:#426b86}
+.btn-print{background:var(--wald-dunkel)}
+.tabs{gap:.3rem;border-bottom:1px solid #dce1d8}
+.tab{border-radius:8px 8px 0 0;color:#69756e}
+.tab[aria-selected="true"]{border-bottom-color:var(--wald);color:var(--wald)}
+.tab:hover{color:var(--wald)}
+.tabellen-wrap,.kalender{padding:1rem;border:1px solid #e6e9e1;border-radius:12px;background:#fff}
+table{font-size:.9rem}
+th,td{padding:.75rem .65rem;border-bottom-color:#edf0ea}
+th{background:#f5f7f1;color:#58665d}
+td .badge{margin-left:.5rem}
+.kalender .monat{padding:1rem;border:1px solid #e8ebe4;border-radius:12px}
+.kalender .monat h3{color:var(--wald);font-size:1.03rem}
+.kalender .grid .day{min-height:42px}
+.kalender .grid .day.heute{background:#eaf2df;color:var(--wald)}
+.service-links a{border-color:#e2e8de;border-radius:9px;color:var(--wald);background:#f8faf5}
+.service-links a:hover{background:#eef4e8;border-color:#c4d2bb}
+footer{color:#718078}
+footer a{color:var(--wald)}
+
+@media(max-width:700px){
+  .container{margin:1rem auto 2rem;padding:0 .8rem}
+  .hero{min-height:0;padding:1.7rem 1.4rem;border-radius:17px}
+  .hero h1{font-size:clamp(2.2rem,10vw,3.2rem)}
+  .hero-sub{max-width:360px;font-size:.91rem}
+  .hero-stamp{width:76px;height:76px;margin-top:.1rem}
+  .hero-stamp strong{font-size:1.15rem}
+  .hero-stamp span{font-size:.48rem}
+  .card{padding:1.1rem}
+  .checks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .checks label{min-height:46px;font-size:.82rem}
+  .woche-zeile .tage{margin-left:0}
+  .tabellen-wrap,.kalender{padding:.65rem}
+}
+@media(max-width:420px){
+  .hero{position:relative;display:block;padding:1.45rem 1.15rem}
+  .hero-copy{max-width:none}
+  .hero-kicker{font-size:.64rem;letter-spacing:.1em;padding-right:66px}
+  .hero-stamp{position:absolute;top:1rem;right:1rem;width:60px;height:60px;margin:0}
+  .hero-stamp strong{font-size:.95rem}
+  .hero-stamp span{font-size:.4rem}
+  .hero h1{font-size:clamp(2rem,8.5vw,3rem)}
+  .hero-sub{font-size:.85rem}
+  .checks{grid-template-columns:1fr}
+  .source-note{font-size:.78rem}
+}
 </style>
 </head>
 <body>
 <a href="#inhalt" class="skip-link">Zum Inhalt springen</a>
 
 <div class="container" id="inhalt">
-<h1><span class="marke" aria-hidden="true">♻️</span>Abfallkalender</h1>
-<p class="sub">Porta Westfalica 2027 · Abfuhrtermine, Kalender &amp; ICS-Export</p>
-<p class="hinweis" role="note">Die Termine stammen aus dem im Projekt gespeicherten Abfallkalender 2027. Kurzfristige Änderungen, etwa witterungsbedingte Ausfälle, können hier fehlen. Aktuelle Hinweise gibt es in der <a href="https://www.portawestfalica.de/service/app/" target="_blank" rel="noopener">offiziellen App der Stadt</a>.</p>
+<header class="hero">
+  <div class="hero-copy">
+    <p class="hero-kicker">Abfallkalender · Porta Westfalica</p>
+    <h1>Gut geplant.<br><em>Sauber entsorgt.</em></h1>
+    <p class="hero-sub">Alle Abfuhrtermine für 2027 auf einen Blick – einfach Straße auswählen und deinen Kalender zusammenstellen.</p>
+  </div>
+  <div class="hero-stamp" aria-label="Kalender für 2027"><div><strong>2027</strong><span>Dein Jahr</span></div></div>
+</header>
+<p class="source-note" role="note"><span>Die Termine stammen aus dem im Projekt gespeicherten Abfallkalender 2027. Kurzfristige Änderungen, etwa witterungsbedingte Ausfälle, können hier fehlen. Aktuelle Hinweise gibt es in der <a href="https://www.portawestfalica.de/service/app/" target="_blank" rel="noopener">offiziellen App der Stadt</a>.</span></p>
 <div class="naechste" id="naechste" role="status" style="display:none"></div>
 
 <div class="card">
